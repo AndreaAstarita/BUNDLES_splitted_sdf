@@ -1,0 +1,466 @@
+  /**
+ * CLASS_RL.js
+ * @NApiVersion 2.1
+ */
+define(['N/log', 'N/record', 'N/query','N/search', 'N/file', 'N/runtime'],
+  function(log, record, query, search, file, runtime){
+// Vediamo se funziona l'upload automatico
+    function getInputFields(K, F, rec, typesObj) {
+            // Condizioni di Esistenza:
+            if(F !== '' && F !== null ){
+                log.debug('il campo NON è NULLO: '+F);
+                if (typesObj.select.indexOf(K) === -1 && typesObj.date.indexOf(K) === -1) {
+                    log.debug('il campo è di tipo string');
+                    rec.setValue({ fieldId: K, value: F, ignoreFieldChange: true });
+                    log.debug({
+                        title: K,
+                        details: rec.getValue({ fieldId: K })
+                    });
+                } else if (typesObj.select.indexOf(K) !== -1) {
+                    log.debug('il campo ' +K+ ' è di tipo select con indice: '+ typesObj.select.indexOf(K));
+                    try{rec.setValue({ fieldId: K, value: F.internalId, ignoreFieldChange: true });}
+                    catch(e){
+                        log.debug({
+                        title: 'ERRORE rec.setValue:',
+                        details: e
+                    });}
+                    // ECCEZIONE VIENE FATTA PER IL CAMREC DATA: ad esso deve essere associata la funzione data
+                } else if (typesObj.date.indexOf(K) !== -1 && F !=='') {
+                    log.debug('il campo è di tipo date con indice: '+ typesObj.date.indexOf(K));
+                    rec.setValue({ fieldId: K, value: new Date(EuropeoAnglosassone(F)) , ignoreFieldChange: true});
+                    log.debug({
+                        title: 'Data inserita nel sistema: ',
+                        details: rec.getValue({ fieldId: K })
+                    });
+                }
+            }
+            
+        }
+    function insertInputSublistFields(list, K, F, rec, typesObj) {
+            if (typesObj.select.indexOf(K) === -1 && typesObj.date.indexOf(K) === -1) {
+                try{
+                    // rec.setValue({ sublistId: list, fieldId: K, value: F });
+                    rec.setCurrentSublistValue({ sublistId: list, fieldId: K, value: F , forceSyncSourcing: true});
+                }catch(e){
+                    log.debug({
+                        title: 'ERRORE rec.setValue:',
+                        details: e
+                    });
+                }
+                log.debug({
+                    title: K,
+                    details: rec.getCurrentSublistValue({ sublistId: list, fieldId: K})
+                });
+            } else if (typesObj.select.indexOf(K) !== -1) {
+                try{
+                    rec.setCurrentSublistValue({ sublistId: list, fieldId: K, value: F.internalId ,forceSyncSourcing: true});
+                }catch(e){
+                    log.debug({
+                        title: 'ERRORE rec.setValue:',
+                        details: e
+                    });
+                }
+                log.debug({
+                    title: K,
+                    details: rec.getCurrentSublistValue({ sublistId: list, fieldId: K })
+                });
+            } else if (typesObj.date.indexOf(K) !== -1 && F !=='') {
+                try{rec.setCurrentSublistValue({ sublistId: list, fieldId: K, value: new Date(EuropeoAnglosassone(F)), forceSyncSourcing: true });
+                }catch(e){
+                    log.debug({
+                        title: 'ERRORE rec.setValue:',
+                        details: e
+                    });
+                }
+                log.debug({
+                    title: 'Data inserita nel sistema: ',
+                    details: rec.getCurrentSublistValue({ sublistId: list, fieldId: K })
+                });
+            }
+        }
+    function updateInputSublistFields(list, K, F, line, typesObj) {
+            if (typesObj.select.indexOf(K) === -1 && typesObj.date.indexOf(K) === -1) {
+                line.setCurrentSublistValue({ sublistId: list, fieldId: K, value: F});
+                log.debug({
+                    title: K,
+                    details: line.getCurrentSublistValue({ sublistId: list, fieldId: K})
+                });
+            } else if (typesObj.select.indexOf(K) !== -1) {
+                line.setCurrentSublistValue({ sublistId: list, fieldId: K, value: F.internalId});
+            } else if (typesObj.date.indexOf(K) !== -1 && F !=='') {
+                line.setCurrentSublistValue({ sublistId: list, fieldId: K, value: new Date(EuropeoAnglosassone(F))});
+                log.debug({
+                    title: 'Data inserita nel sistema: ',
+                    details: line.getCurrentSublistValue({ sublistId: list, fieldId: K})
+                });
+            }
+        }
+    function getFieldTypes(allFields, record, fieldObj, level, sublist) {
+            var fieldDate=new Array();
+            var fieldString=new Array();
+            var fieldSelect=new Array();             
+            // var fieldNumber=[]; // rate => is the type of number
+
+            for (var index = 0; index < allFields.length; index++) {
+                // CAMPI DI TESTATA
+                if(level == 'testata'){
+                    if(record.getField(allFields[index]) !== null){
+                        var t= record.getField(allFields[index]).type;
+                        if(t === 'date'){ 
+                            fieldDate.push(allFields[index]);
+                        }
+                        if(t === 'select'){   
+                            fieldSelect.push(allFields[index]);
+                        }
+                        if(t === 'text'){
+                            fieldString.push(allFields[index]);
+                        }
+                    }
+                }else if(level == 'linea'){
+                    if(record.getSublistField({sublistId:sublist, fieldId: allFields[index], line:0}) !== null){
+                        var t= record.getSublistField({sublistId:sublist, fieldId: allFields[index], line:0}).type;
+                        if(t === 'date'){ 
+                            fieldDate.push(allFields[index]);
+                        }
+                        if(t === 'select'){   
+                            fieldSelect.push(allFields[index]);
+                        }
+                        if(t === 'text'){
+                            fieldString.push(allFields[index]);
+                        }
+                    }
+                }else if(level == 'subrecord'){
+                    if(record.getField(allFields[index]) !== null){
+                        var t= record.getField(allFields[index]).type;
+                        if(t === 'date'){ 
+                            fieldDate.push(allFields[index]);
+                        }
+                        if(t === 'select'){   
+                            fieldSelect.push(allFields[index]);
+                        }
+                        if(t === 'text'){
+                            fieldString.push(allFields[index]);
+                        }
+                    }
+                }
+                
+            }
+            fieldObj.date = fieldDate;
+            fieldObj.select = fieldSelect;
+            fieldObj.string = fieldString;
+            return fieldObj;
+        }
+    function EuropeoAnglosassone(dataSearch){
+            log.debug('dataSearch: ' + dataSearch);
+            var cmdArray = dataSearch.split("/");
+            for (var i = 0; i < cmdArray.length; i++){
+                  msgText = cmdArray[i];
+            }
+            newDate= String(cmdArray[1]+'/'+cmdArray[0]+'/'+cmdArray[2]);
+            log.debug('newDate: ' + newDate);
+            
+            return newDate;
+        }
+
+        function searchIntID(recType, keyValue, keyField){
+            var customerSearchObj = search.create({
+                type: recType,
+                filters:
+                [
+                   [keyField,"is",keyValue]
+                ],
+                columns:
+                [
+                   search.createColumn({name: "internalid", label: "Internal ID"})
+                ]
+             });
+             var internalId = '';
+             var searchResultCount = customerSearchObj.runPaged().count;
+             log.debug("customerSearchObj result count",searchResultCount);
+             customerSearchObj.run().each(function(result){
+                internalId = result.getValue({ name: 'internalid' });
+                // .run().each has a limit of 4,000 results
+                return true;
+             });
+            return internalId;
+        }
+        function searchLinesID(recType, intID, lineIdFIeld){
+            var invoiceSearchObj = search.create({
+                type: recType,
+                filters:
+                [ 
+                   ["internalid","anyof",intID]
+                ],
+                columns:
+                [
+                   // search.createColumn({name: "line"}),
+                   search.createColumn({name: lineIdFIeld})
+                ]
+             });
+             /*
+             log.debug({
+                title: 'invoiceSearchObj: ',
+                details: invoiceSearchObj
+            });
+            */
+             var lineId = [];
+             var searchResultCount = invoiceSearchObj.runPaged().count;
+             log.debug("invoiceSearchObj result count",searchResultCount);
+             invoiceSearchObj.run().each(function(result){
+                lineId.push(result.getValue({ name: lineIdFIeld }));
+                return true;
+             });
+             return lineId;
+        }
+        
+        // Funzione di salvataggio record:
+        function getDataRecord(inputDatas, recordType, recordTypeLineID, keyField){
+            try {
+                var Int_ID = searchIntID(recordType, inputDatas[keyField], keyField);
+                
+                // SONO IN CREAZIONE:
+                if (Int_ID === '') {
+                    var REC = record.create({
+                        type: recordType,
+                        isDynamic: true
+                    });
+                }
+                // SONO IN UPDATE:
+                else {
+                    var REC = record.load({
+                        type: recordType,
+                        id: Int_ID,
+                        isDynamic: true
+                    });
+                }
+                // GET ALL FIELDS OF RECORD TYPE:
+                var fieldNames = REC.getFields();
+                var fieldObjHead = {
+                    date:   new Array(),
+                    select: new Array(),
+                    string: new Array()
+                };
+                fieldObjHead = getFieldTypes(fieldNames, REC, fieldObjHead, 'testata', null);       
+                for (var key in inputDatas) {
+                    if (Array.isArray(inputDatas[key]) !== true) { 
+                        getInputFields(key, inputDatas[key], REC, fieldObjHead);
+                    } else {
+                        // Get typeFields in lines:
+                        var fieldNamesSublist = REC.getSublistFields({sublistId:key});
+                        var fieldObjLines = {
+                            date:new Array(),
+                            select:new Array(),
+                            string:new Array()
+                        };
+                        fieldObjLines = getFieldTypes(fieldNamesSublist, REC, fieldObjLines, 'linea', key);
+                        log.debug({
+                            title: 'fieldObjLines.date',
+                            details: fieldObjLines.date
+                        });
+                        log.debug({
+                            title: 'fieldObjLines.string',
+                            details: fieldObjLines.string
+                        });
+                        log.debug({
+                            title: 'fieldObjLines.select',
+                            details: fieldObjLines.select
+                        });
+                        // REcord nuovo con nuovi subrecord:
+                        if (Int_ID == '') {
+                            REC.selectNewLine({
+                                sublistId: key
+                            });
+                            var lines = inputDatas[key];
+                            log.debug({
+                                title: 'Cominciano gli items'
+                            });
+                            
+                            // CICLO SULLE LINEE:
+                            lines.forEach(function(item) {
+                                // CICLO SUGLI ELEMENTI DELLA SINGOLA LINEA:
+                                for (var lineakey in item) {
+                                    // SE NON HO SUBRECORDS:
+                                    if (Array.isArray(item[lineakey]) !== true) { 
+                                        insertInputSublistFields(key, lineakey, item[lineakey], REC, fieldObjLines);
+                                    }
+                                    // Se invece ho dei subrecords:
+                                    else {
+                                        var subrecordInvDetail = REC.getCurrentSublistSubrecord({
+                                            sublistId: key,
+                                            fieldId: lineakey
+                                        });
+                                        // Get fields Subrecord:
+                                        var fieldNamesSubrecord = REC.getFields({fieldId:lineakey});
+                                        var fieldObjSubrec = {
+                                            date:new Array(),
+                                            select:new Array(),
+                                            string:new Array()
+                                        };
+                                        fieldObjSubrec = getFieldTypes(fieldNamesSubrecord, REC, fieldObjSubrec, 'subrecord', key);
+                                        log.debug({
+                                            title: 'fieldObjSubrec.date',
+                                            details: fieldObjSubrec.date
+                                        });
+                                        log.debug({
+                                            title: 'fieldObjSubrec.string',
+                                            details: fieldObjSubrec.string
+                                        });
+                                        log.debug({
+                                            title: 'fieldObjSubrec.select',
+                                            details: fieldObjSubrec.select
+                                        });
+                                        var subLines = item[lineakey];
+                                        subLines.forEach(function(subrec) {
+                                            for (var subreckey in subrec) {
+                                                getInputFields(subreckey, subrec[subreckey], subrecordInvDetail, fieldObjSubrec);
+                                            }
+                                        });
+                                    }
+                                } // FINE CAMPI DEGLI ITEMS
+                                REC.commitLine({
+                                    sublistId: key
+                                });
+                            });
+                        } // FINE CREAZIONE
+                        else {
+                            var lines = inputDatas[key];
+                            log.debug({
+                                title: 'Cominciano gli items'
+                            });
+                            // CICLO SULLE LINEE:
+                            lines.forEach(function(item) {
+                                // ULTERIORE SUDDIVIDIONE DELLA PROCEDURA IN BASE AL FATTO CHE LA LINEA VENGA CREATA OPPURE AGGIORNATA:
+                                var linesID = searchLinesID(recordType, Int_ID, recordTypeLineID);
+                                log.debug({
+                                    title: 'linesID',
+                                    details: linesID
+                                });
+                                // Se la linea è NUOVA (creazione): quindi l'elemento cercato NON è presente nell'array
+                                var nLine = linesID.indexOf(item[recordTypeLineID]);
+                                if (nLine == -1){
+                                    REC.selectNewLine({
+                                        sublistId: key
+                                    });
+                                }else{
+                                    var selectedLine = REC.selectLine({
+                                        sublistId: key,
+                                        line: nLine
+                                    })
+                                }
+                                // CICLO SUGLI ELEMENTI DELLA SINGOLA LINEA:
+                                for (var lineakey in item) {  
+                                    // SE NON HO SUBRECORDS:
+                                    if (Array.isArray(item[lineakey]) !== true){
+                                        if (nLine == -1){
+                                            insertInputSublistFields(key, lineakey, item[lineakey], REC, fieldObjLines);
+                                        }
+                                        else{
+                                            updateInputSublistFields(key, lineakey, item[lineakey], selectedLine, fieldObjLines);
+                                        }  
+                                    }
+                                    // Se invece ho dei subrecords:
+                                    else {
+                                        log.debug({
+                                            title: recordTypeLineID,
+                                            details: item[recordTypeLineID]
+                                        });
+                                        // SE LA LINEA è NUOVA:
+                                        if (nLine == -1){
+                                            var subrecordInvDetail = REC.getCurrentSublistSubrecord({
+                                                sublistId: key,
+                                                fieldId: lineakey
+                                            });
+                                        }else{
+                                            // Recupero il numero della linea che sto considerando anche senza avere un campo che contiene il progressivo. Fantastico!!! 
+                                            var currentLine = REC.findSublistLineWithValue({sublistId: key, fieldId: recordTypeLineID, value: item[recordTypeLineID]});
+                                            log.debug({
+                                                title: 'currentLine',
+                                                details: currentLine
+                                            });
+                                            
+                                            var subrecordInvDetail = REC.getCurrentSublistSubrecord({
+                                                sublistId: key,
+                                                fieldId: lineakey
+                                            });
+                                        }
+                                        
+                                        // Get fields Subrecord:
+                                        var fieldNamesSubrecord = REC.getFields({fieldId:lineakey});
+                                        var fieldObjSubrec = {
+                                            date:new Array(),
+                                            select:new Array(),
+                                            string:new Array()
+                                        };
+                                        fieldObjSubrec = getFieldTypes(fieldNamesSubrecord, REC, fieldObjSubrec, 'subrecord', key);
+                                        log.debug({
+                                            title: 'fieldObjSubrec.date',
+                                            details: fieldObjSubrec.date
+                                        });
+                                        log.debug({
+                                            title: 'fieldObjSubrec.string',
+                                            details: fieldObjSubrec.string
+                                        });
+                                        log.debug({
+                                            title: 'fieldObjSubrec.select',
+                                            details: fieldObjSubrec.select
+                                        });
+                                        var subLines = item[lineakey];
+                                        subLines.forEach(function(subrec) {
+                                            for (var subreckey in subrec) {
+                                                log.debug({
+                                                    title: subreckey,
+                                                    details: subrec[subreckey]
+                                                });
+                                                getInputFields(subreckey, subrec[subreckey], subrecordInvDetail, fieldObjSubrec);
+                                            }
+                                        });
+                                    }
+                                } // FINE CAMPI LINEA 
+                                if (nLine == -1){
+                                    REC.commitLine({
+                                        sublistId: key
+                                    });
+                                }else{
+                                    selectedLine.commitLine({
+                                        sublistId: key
+                                    });
+                                }   
+                            });
+                        } // FINE MODIFICA LINEA 0
+                    } // FINE ITEMS
+                } // FINE ASSEGNAZIONE CAMPI
+                log.debug('REC: ', REC);
+                var id = REC.save({});
+                log.debug('record save with id', id);
+                return { internalId: id, success: true };
+            } catch (e) {
+                var errorStack = e.stack;
+                log.debug({
+                    title: 'ERRORE ESTESO:',
+                    details: errorStack
+                });
+                log.error({
+                    title: e.name,
+                    details: e.message
+                });
+                if (!e.message) {
+                    var error = e;
+                    log.debug('e.message is undefined. Set error to e');
+                } else {
+                    var error = e.message;
+                    log.debug('e.message is defined. Set error to e.message');
+                }
+                return {
+                    error: {
+                        code: e.name,
+                        message: e.message
+                    }
+                };
+            } // END CATCH
+        } // END FUNCTION
+    
+
+    return {
+        getDataRecord: getDataRecord
+    }
+});

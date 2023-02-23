@@ -1,0 +1,1 @@
+Script che contiene una serie di funzioni per agevolare l'interazione con le SavedSearch, come ad esempio l'estrazione di dati in un oggetto che sia comodo da usare

@@ -1,0 +1,293 @@
+<pdf>
+<head>
+    <style>
+        *{
+            font-family:sans-serif;
+        }
+        .headertbl{
+            font-weight: bold;
+            background-color: rgb(211,211,211);
+            text-align: center;
+        }
+        .bodyTbl{
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: 100%;
+            table-layout: fixed
+        }
+        .bodyTbl span{
+            white-space: normal;
+        }
+    </style>
+</head>
+<body size="A4-LANDSCAPE">
+<table style="margin:20px auto 0 auto; border:1px solid black; width:90%;">
+    <tr>
+        <td style="padding:2px; border:1px solid black; width:50%;">
+            <p><br/><b>Cedente/prestatore (fornitore)</b></p>
+            <p style="margin-top:10px; padding-left: 10px;">
+                Identificativo fiscale ai fini IVA: ${cedente.cedente_IdPaese}${cedente.cedente_IdCodice}<br/>
+                Codice fiscale: ${cedente.cedente_CodiceFiscale}<br/>
+                Denominazione: ${cedente.cedente_Denominazione}<br/>
+                Regime fiscale: ${cedente.cedente_RegimeFiscale}<br/>
+                Indirizzo: ${cedente.cedente_Indirizzo}<br/>
+                Comune: ${cedente.cedente_Comune} Provincia: ${cedente.cedente_Provincia}<br/>
+                Cap: ${cedente.cedente_CAP}  Nazione: ${cedente.cedente_Nazione}</p>
+        </td>
+        <td style="padding:2px; border:1px solid black; width:50%;">
+            <p><b>Cessionario/committente (cliente)</b></p>
+            <p style="margin-top:10px; padding-left: 10px;">
+                Identificativo fiscale ai fini IVA: ${cessionario.cessionario_IdPaese}${cessionario.cessionario_IdCodice}<br/>
+                Codice fiscale: ${cessionario.cessionario_CodiceFiscale}<br/>
+                Denominazione: ${cessionario.cessionario_Denominazione}<br/>
+                Indirizzo: ${cessionario.cessionario_Indirizzo}<br/>
+                Comune: ${cessionario.cessionario_Comune} Provincia: ${cessionario.cessionario_Provincia}<br/>
+                Cap: ${cessionario.cessionario_CAP}  Nazione: ${cessionario.cessionario_Nazione}            </p>
+        </td>
+    </tr>
+</table>
+
+<table class="bodyTbl" style="margin:20px auto 0 auto; width:90%;">
+    <tr>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Tipologia documento
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Causale
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Art 73
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Numero documento
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Data documento
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" class="headertbl">
+            Codice destinatario
+        </td>
+    </tr>
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${typeDoc.exclude__documentType}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            <span>${typeDoc.memo}</span>
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            <span>${typeDoc.art73}</span>
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" align="center">
+            ${typeDoc.custbody_clu_il8}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" align="center">
+            ${typeDoc.trandate__nsdate}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" align="center">
+            ${typeDoc.codice_destinatario}
+        </td>
+    </tr>
+</table>
+
+<table class="bodyTbl" style="margin:0 auto; width:90%;">
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="15%" class="headertbl">
+            Cod. articolo
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="30%" class="headertbl">
+            Descrizione
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="10%" class="headertbl">
+            Quantità
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="11%" class="headertbl">
+            Prezzo unitario
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="7%" class="headertbl">
+            UM
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="7%" class="headertbl">
+            Sconto o magg.
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="8%" class="headertbl">
+            %IVA
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" width="18%" class="headertbl">
+            Prezzo Totale
+        </td>
+    </tr>
+    <!-- start items -->
+    <#list articoloRec.articoli as art><#if art_index==0></#if>
+        <tr>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                ${art.vendorcode}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                <span>${art.description}</span>
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                ${art.quantity__nsnumber}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                ${art.rate__nsnumber}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="center">
+                ${art.um}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="center">
+                ${art.sconto_magg}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                ${art.taxrate}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" align="right">
+                ${art.amount__nsnumber}
+            </td>
+        </tr>
+    </#list>
+    <!-- end items -->
+</table>
+
+<table class="bodyTbl" style="margin:30px auto 0 auto; width:90%">
+    <tr>
+        <td style="border:1px solid black; background-color: rgb(224,255,255);" colspan="5" align="center">
+            <b>RIEPILOGHI IVA E TOTALI</b>
+        </td>
+    </tr>
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            esigibilità iva / riferimenti normativi
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            % iva
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Spese accessorie
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Totale imposta
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" class="headertbl">
+            Totale imponibile
+        </td>
+    </tr>
+    <#list riepiloghiRec.riepiloghi as riep><#if riep_index==0></#if>  
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${riep.eligibilita_iva} 
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${riep.percIva}
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;">        
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${riep.tot_imposte}
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">
+            ${riep.tot_imponibile}
+        </td>
+    </tr>
+    </#list>
+</table>
+<table class="bodyTbl" style="margin:0 auto; width:90%">
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Importo bollo
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Sconto/Maggiorazione
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Valuta
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;" class="headertbl">
+            Totale documento
+        </td>
+    </tr>
+    <tr>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${importi.dati_bollo}
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${importi.sconto_maggiorazione}
+        </td>
+        <td align="center" style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${importi.divisa}
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">
+            ${importi.importo_tot_doc}
+        </td>
+    </tr>
+</table>
+<table class="bodyTbl" style="margin:30px auto 0 auto; width:90%;">
+    <tr>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Dati ritenuta d'acconto
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Importo
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Aliquota ritenuta
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Causale
+        </td>
+    </tr>
+    <#list ritenutaRec.ritenute as rit><#if rit_index==0></#if>
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${rit.tipo_ritenuta}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${rit.importo_ritenuta}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${rit.aliquota_ritenuta}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${rit.causale_pagamento}
+        </td>
+    </tr>
+    </#list>
+</table>
+
+<table class="bodyTbl" style="margin:30px auto 0 auto; width:90%;">
+    <tr>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Modalità pagamento
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            IBAN
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Istituto
+        </td>
+        <td class="headertbl" style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;">
+            Data scadenza
+        </td>
+        <td class="headertbl" style="border:1px solid black;">
+            Importo
+        </td>
+    </tr>
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${pagamento.mod_pagamento}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${pagamento.iban}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${pagamento.istituto}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${pagamento.data_scadenza}
+        </td>
+        <td align="right" style="border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">
+            ${pagamento.importo_pagamento}
+        </td>
+    </tr>
+</table>
+</body></pdf>

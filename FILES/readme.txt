@@ -1,0 +1,1 @@
+Script che dovrebbe creare e gestire i principali tipi di file in NetSuite

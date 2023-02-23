@@ -1,0 +1,80 @@
+<pdf>
+<head>
+    <style>
+        *{
+            font-family:sans-serif;
+        }
+        .headertbl{
+            font-weight: bold;
+            background-color: rgb(211,211,211);
+            text-align: center;
+        }
+        .bodyTbl{
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: 100%;
+            table-layout: fixed
+        }
+        .bodyTbl span{
+            white-space: normal;
+        }
+    </style>
+</head>
+<body size="A4-LANDSCAPE">
+
+<table class="bodyTbl" style="margin:20px auto 0 auto; width:90%;">
+    <tr>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Customer
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            N Invoice
+        </td>
+        <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;" class="headertbl">
+            Subsidiary
+        </td>
+    </tr>
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            ${record.customer}
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            <span>${record.nOrder}</span>
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;">
+            <span>${record.subsidiary}</span>
+        </td>
+    </tr>
+</table>
+
+<table class="bodyTbl" style="margin:0 auto; width:90%;">
+    <tr>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="15%" class="headertbl">
+            Cod. articolo
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="30%" class="headertbl">
+            Amount
+        </td>
+        <td style="border-left:1px solid black;border-bottom:1px solid black;" width="10%" class="headertbl">
+            Descrizione
+        </td>
+    </tr>
+    <!-- start items -->
+    <#list record.items as item><#if item_index==0></#if>
+        <tr>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                ${item.item}
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                <span>${item.amount}</span>
+            </td>
+            <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                ${item.description}
+            </td>
+        </tr>
+    </#list>
+    <!-- end items -->
+</table>
+
+
+</body></pdf>
