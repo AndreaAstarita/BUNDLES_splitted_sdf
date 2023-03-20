@@ -81,6 +81,13 @@ ssResults(SavedSearch, dynamicFilters):
 1 - ID della SavedSearch
 2 - filtro aggiuntivo alla Saved Search
 
+Esempio di utilizzo:
+var originalInvoice = SS_MODULE.ssResults(ssCorrezioni, []);
+for (j = 0; j < originalInvoice.length; j++){
+    // Estraggo tutti gli elementi che hanno come label 'Customer ID'
+    let oiCustomerId = originalInvoice[j].find(oI => oI['label'] === 'Customer ID');
+}
 
+// In alternativa faccio 2 cicli annidati per estrarre i valori.
 
 */
