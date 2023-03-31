@@ -30,12 +30,35 @@ define(["N/search"], function (search) {
       // and use it like this....
       var objRow = [];
       var k = 0;
+      //indice per le formule: 
+      var fIndex = {
+        formulanumeric: 0,
+        formulatext: 0,
+        formulacurrency: 0,
+        formuladate: 0,
+        formuladatetime: 0,
+        formulapercent: 0
+      };
       for (k === 0; k < resultSet.columns.length; k++) {
         var colName = resultSet.columns[k].name;
         var colLabel = resultSet.columns[k].label;
         var colJoin = resultSet.columns[k].join;
         var colGroup = resultSet.columns[k].summary;
-        var colValue = result.getValue({ name: colName, summary: colGroup, join: colJoin});
+        // Se la colonna contiene una formula:
+        if (colName.includes('formula')) {
+          // Ciclo su tutti i tipi di formula:
+          for (var chiave of Object.keys(fIndex)) {
+            if (colName === chiave) {
+              colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]))
+              var colValue = result.getAllValues()[colName];
+              fIndex[chiave] += 1;
+            }
+          }
+        } else {
+          // Niente formula
+          var colValue = result.getValue({ name: colName, summary: colGroup, join: colJoin });
+        }
+
         /*
         if (colJoin) {
           var colValue = result.getValue({ name: colName, join: colJoin });
