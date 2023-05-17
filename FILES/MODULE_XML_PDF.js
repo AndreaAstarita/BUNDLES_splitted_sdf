@@ -1,8 +1,8 @@
-  /**
- * CLASS_RL.js
- * @NApiVersion 2.1
- */
-define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,search, record, render, file) {
+/**
+* CLASS_RL.js
+* @NApiVersion 2.1
+*/
+define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, search, record, render, file) {
   // Funzioni di autogenerazione delle cartelle:
   function findFolder(folderName, folderParentName) {
     var customFilters = [];
@@ -112,9 +112,9 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
         stringElements+= arrElements[i];
     }
     */
-   // ESEMPI DI UTILIZZO DELLA FUNZIONE: 
+    // ESEMPI DI UTILIZZO DELLA FUNZIONE: 
     // CREO IL PDF:
-    var templateCSS = file.load('../style.css').getContents(); 
+    var templateCSS = file.load('../style.css').getContents();
     // Trasformo in stringa (altrimenti non funziona):
     templateCSS = templateCSS.toString();
 
@@ -134,11 +134,12 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
       "</pdf>";
     return xml;
   }
-  function popolaAdvancedTemplate(templateId, arrayElementsHead, arrayElementsLines, folderPdf, nomeFileOutput){
+
+  function popolaAdvancedTemplate(templateId, arrayElementsHead, arrayElementsLines, folderPdf, nomeFileOutput) {
     var advTemplate = file.load(templateId);
     var renderer = render.create();
     renderer.templateContent = advTemplate.getContents();
-    for (var i = 0; i < arrayElementsHead.length; i++){
+    for (var i = 0; i < arrayElementsHead.length; i++) {
       // ESEMPIO DI AGGIUNTA CAMPO TESTATA:
       /*
       renderer.addCustomDataSource({
@@ -153,7 +154,7 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
         data: arrayElementsHead[i].obj
       });
     }
-    for (var j = 0; j < arrayElementsLines.length; j++){
+    for (var j = 0; j < arrayElementsLines.length; j++) {
       /** 
       renderer.addCustomDataSource({
         format: render.DataSource.OBJECT,
@@ -161,7 +162,7 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
         data: articoloRec
       }); 
       */
-      
+
       renderer.addCustomDataSource({
         format: render.DataSource.OBJECT,
         alias: arrayElementsLines[j].alias,
@@ -181,7 +182,7 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
 
     return fileIdTemplateXml;
 
-  }
+  } // Fine popola Advanced Template
 
   // Esempio campo testata:
   /*
@@ -214,11 +215,39 @@ define(["N/log","N/search", "N/record", "N/render","N/file"], function (log,sear
   var articoloRec = {articoli: articoliArr};
   */
 
+  function creaPdfAdvancedTemplateDaRecord(recId, recType, templateId, folderPdf, nomeFileOutput) {
+    var xmlTemplateFile = file.load(templateId);
+    var renderer = render.create();
+    renderer.templateContent = xmlTemplateFile.getContents();
+    renderer.addRecord({
+      templateName: 'record',
+      record: record.load({
+        type: recType,
+        id: recId
+      })
+    });
+    var poPdf = renderer.renderAsPdf();
+    log.debug({
+      title: "poPdf:",
+      details: poPdf
+    });
+
+    // Salvo la versione pdf
+    poPdf.folder = generateFolderFromPath(folderPdf);
+    poPdf.name = nomeFileOutput;
+    var pdfId = poPdf.save();
+    log.debug({
+      title: 'Ho creato il pdf:',
+      details: pdfId
+    });
+  }
+
   return {
     creaXML: creaXML,
     generatePdfFileFromRawXml: generatePdfFileFromRawXml,
     createTableXML: createTableXML,
-    popolaAdvancedTemplate: popolaAdvancedTemplate
+    popolaAdvancedTemplate: popolaAdvancedTemplate,
+    creaPdfAdvancedTemplateDaRecord: creaPdfAdvancedTemplateDaRecord
   };
 });
 
