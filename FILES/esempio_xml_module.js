@@ -89,7 +89,7 @@ define(['N/log', 'N/record', './MODULE_XML_PDF'],
                     nOrder: nOrder,
                     subsidiary: subsidiary
                 },
-                alias: 'record'
+                alias: 'testata'
             });
 
             log.debug({
