@@ -49,8 +49,16 @@ define(["N/search"], function (search) {
           // Ciclo su tutti i tipi di formula:
           for (var chiave of Object.keys(fIndex)) {
             if (colName === chiave) {
-              colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]))
-              var colValue = result.getAllValues()[colName];
+              colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]));
+              // Se ho un raggruppamento oppure no:
+              if(colGroup){
+                // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
+                colName = colGroup + '(' + colName.split('_')[0] + (fIndex[chiave] === 0 ? ')': ')_'+fIndex[chiave]);
+                var colValue = result.getAllValues()[colName];
+              }else{
+                var colValue = result.getAllValues()[colName];
+              }
+              
               fIndex[chiave] += 1;
             }
           }
