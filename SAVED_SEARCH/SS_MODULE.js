@@ -51,38 +51,31 @@ define(["N/search"], function (search) {
             if (colName === chiave) {
               colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]));
               // Se ho un raggruppamento oppure no:
-              if(colGroup){
+              if (colGroup) {
                 // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
-                colName = colGroup + '(' + colName.split('_')[0] + (fIndex[chiave] === 0 ? ')': ')_'+fIndex[chiave]);
+                colName = colGroup + '(' + colName.split('_')[0] + (fIndex[chiave] === 0 ? ')' : ')_' + fIndex[chiave]);
                 var colValue = result.getAllValues()[colName];
-              }else{
+                var colText = colValue; // Nel caso di formule, il testo è uguale al valore, perchè non vengono riportati gli ID dei campi lista
+
+              } else {
                 var colValue = result.getAllValues()[colName];
+                var colText = colValue;
               }
-              
+
               fIndex[chiave] += 1;
             }
           }
         } else {
           // Niente formula
           var colValue = result.getValue({ name: colName, summary: colGroup, join: colJoin });
+          var colText = result.getText({ name: colName, summary: colGroup, join: colJoin }); // Necessario per riportare il testo dei campi lista.
         }
 
-        /*
-        if (colJoin) {
-          var colValue = result.getValue({ name: colName, join: colJoin });
-        } else if(colGroup){
-          var colValue = result.getValue({ name: colName, summary: colGroup});
-        }else if(colGroup && colJoin){
-          var colValue = result.getValue({ name: colName, summary: colGroup, join: colJoin});
-        }
-         else{
-          var colValue = result.getValue({ name: colName});
-        }
-        */
         objRow.push({
           name: colName,
           label: colLabel,
           value: colValue,
+          text: colText
         });
       }
       arrItems.push(objRow);
@@ -121,4 +114,17 @@ for (j = 0; j < originalInvoice.length; j++){
 
 // In alternativa faccio 2 cicli annidati per estrarre i valori.
 
+2 - Create Filters:
+
+var filtri = [];
+var f1 = search.createFilter({
+          name: 'internalid',
+          operator: search.Operator.NONEOF,
+          values: '35415295'
+      });
+  filtri.push(f1);
+  filters.push(["custrecord_nexil_entity.type", "anyof", "CustJob"])
+
+  var arrConFiltri = ssResults('customsearch_reso_gratuito', filtri);
+  
 */
