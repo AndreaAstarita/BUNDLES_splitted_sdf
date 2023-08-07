@@ -39,6 +39,14 @@ define(["N/search"], function (search) {
         formuladatetime: 0,
         formulapercent: 0
       };
+      var gIndex = {
+        MAX: 0,
+        MIN: 0,
+        GROUP: 0,
+        COUNT: 0,
+        AVARAGE: 0,
+        SUM: 0
+      };
       for (k === 0; k < resultSet.columns.length; k++) {
         var colName = resultSet.columns[k].name;
         var colLabel = resultSet.columns[k].label;
@@ -52,11 +60,16 @@ define(["N/search"], function (search) {
               colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]));
               // Se ho un raggruppamento oppure no:
               if (colGroup) {
-                // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
-                colName = colGroup + '(' + colName.split('_')[0] + (fIndex[chiave] === 0 ? ')' : ')_' + fIndex[chiave]);
-                var colValue = result.getAllValues()[colName];
-                var colText = colValue; // Nel caso di formule, il testo è uguale al valore, perchè non vengono riportati gli ID dei campi lista
-
+                // Faccio lo stesso che ho fatto per le formule, 
+                // perchè se ho un raggruppamento diverso la numerazione deve ripartire da 0 e quindi non devo mettere "_" seguito dal numero
+                for (var chiaveG of Object.keys(gIndex)) {
+                  if (colGroup === chiaveG) {
+                    // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
+                    colName = colGroup + '(' + colName.split('_')[0] + ((fIndex[chiave] === 0 || gIndex[chiaveG] ===0) ? ')' : ')_' + (fIndex[chiave]!==0 ? fIndex[chiave] : gIndex[chiaveG]) );
+                    var colValue = result.getAllValues()[colName];
+                    var colText = colValue; // Nel caso di formule, il testo è uguale al valore, perchè non vengono riportati gli ID dei campi lista
+                  }
+                }
               } else {
                 var colValue = result.getAllValues()[colName];
                 var colText = colValue;
