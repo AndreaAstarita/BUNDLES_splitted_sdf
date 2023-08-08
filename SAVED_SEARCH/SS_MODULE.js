@@ -65,9 +65,13 @@ define(["N/search"], function (search) {
                 for (var chiaveG of Object.keys(gIndex)) {
                   if (colGroup === chiaveG) {
                     // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
-                    colName = colGroup + '(' + colName.split('_')[0] + ((fIndex[chiave] === 0 || gIndex[chiaveG] ===0) ? ')' : ')_' + (fIndex[chiave]!==0 ? fIndex[chiave] : gIndex[chiaveG]) );
+                    colName = colGroup + '(' + colName.split('_')[0] + ((fIndex[chiave] === 0 || gIndex[chiaveG] ===0) ? ')' : ')_' + Math.min(fIndex[chiave], gIndex[chiaveG])); // Prendo il minimo valore tra i 2
                     var colValue = result.getAllValues()[colName];
                     var colText = colValue; // Nel caso di formule, il testo è uguale al valore, perchè non vengono riportati gli ID dei campi lista
+                    log.debug("fIndex", fIndex)
+                    log.debug("gIndex", gIndex)
+                    log.debug("colName", colName)
+                    gIndex[chiaveG] += 1;
                   }
                 }
               } else {
