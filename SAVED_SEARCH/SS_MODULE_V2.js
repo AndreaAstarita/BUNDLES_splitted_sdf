@@ -1,4 +1,20 @@
 define(["N/search"], function (search) {
+  function processJsonObject(jsonObject) {
+    var keys = Object.keys(jsonObject);
+    var resultArray = [];
+
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var value = jsonObject[key];
+      
+      resultArray.push({
+        key: key,
+        value: value
+      });
+    }
+
+    return resultArray;
+  };
   function ssResults(SavedSearch, dynamicFilters) {
     var itemSearchObj = search.load({
       id: SavedSearch,
@@ -30,72 +46,34 @@ define(["N/search"], function (search) {
       // and use it like this....
       var objRow = [];
       var k = 0;
-      //indice per le formule: 
-      var fIndex = {
-        formulanumeric: 0,
-        formulatext: 0,
-        formulacurrency: 0,
-        formuladate: 0,
-        formuladatetime: 0,
-        formulapercent: 0
-      };
-      var gIndex = {
-        MAX: 0,
-        MIN: 0,
-        GROUP: 0,
-        COUNT: 0,
-        AVARAGE: 0,
-        SUM: 0
-      };
-      for (var k = 0; k < resultSet.columns.length; k++) {
-        var colName = resultSet.columns[k].name;
-        var colLabel = resultSet.columns[k].label;
-        var colJoin = resultSet.columns[k].join;
-        var colGroup = resultSet.columns[k].summary;
-        // Se la colonna contiene una formula:
-        if (typeof colName === 'string' && colName.includes('formula')){
-          // Ciclo su tutti i tipi di formula:
-          for (var i = 0; i < Object.keys(fIndex).length; i++) {
-            var chiave = Object.keys(fIndex)[i];
-            if (colName === chiave) {
-              colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]));
-              // Se ho un raggruppamento oppure no:
-              if (colGroup) {
-                // Faccio lo stesso che ho fatto per le formule, 
-                // perchè se ho un raggruppamento diverso la numerazione deve ripartire da 0 e quindi non devo mettere "_" seguito dal numero
-                for (var j = 0; j < Object.keys(gIndex).length; j++) {
-                  var chiaveG = Object.keys(gIndex)[j];
-                  if (colGroup === chiaveG) {
-                    // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
-                    colName = colGroup + '(' + colName.split('_')[0] + ((fIndex[chiave] === 0 || gIndex[chiaveG] === 0) ? ')' : ')_' + Math.min(fIndex[chiave], gIndex[chiaveG])); // Prendo il minimo valore tra i 2
-                    var colValue = result.getAllValues()[colName];
-                    var colText = colValue; // Nel caso di formule, il testo è uguale al valore, perchè non vengono riportati gli ID dei campi lista
-                    log.debug("fIndex", fIndex)
-                    log.debug("gIndex", gIndex)
-                    log.debug("colName", colName)
-                    gIndex[chiaveG] += 1;
-                  }
-                }
-              } else {
-                var colValue = result.getAllValues()[colName];
-                var colText = colValue;
-              }
+    
+      // Converto il JSON in un Array di array in cui per ciascun array figlio, il primo elemento è la chiave e il secondo è il valore
+      // var arrayKeyValues = Object.entries(JSON.parse(r.getAllValues()));
+      var arrayKeyValues = processJsonObject(result.getAllValues());
+      for (var k = 0; k < result.columns.length; k++) {
+        // var colName = result.columns[k].name;
+        var colLabel = result.columns[k].label;
+        var colJoin = result.columns[k].join;
+        var colGroup = result.columns[k].summary;
+        log.debug({
+          title: 'colName:<br>colLabel:<br>colJoin:<br>colGroup:',
+          details: colName+':<br>'+colLabel+':<br>'+colJoin+':<br>'+colGroup
+        });
 
-              fIndex[chiave] += 1;
-            }
-          }
-        } else {
-          // Niente formula
-          var colValue = result.getValue({ name: colName, summary: colGroup, join: colJoin });
-          var colText = result.getText({ name: colName, summary: colGroup, join: colJoin }); // Necessario per riportare il testo dei campi lista.
-        }
-
+        var resAll = result.getAllValues();
+        log.debug('resAll:',resAll);
+        
+        
+        log.debug('resAllK:',arrayKeyValues[k]);
+        var colName = arrayKeyValues[k].key;
+        var colValue = arrayKeyValues[k].value;
+       
         objRow.push({
           name: colName,
           label: colLabel,
-          value: colValue,
-          text: colText
+          value: colValue
         });
+       
       }
       arrItems.push(objRow);
       // finally:
