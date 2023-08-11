@@ -47,7 +47,7 @@ define(["N/search"], function (search) {
         AVARAGE: 0,
         SUM: 0
       };
-      for (k === 0; k < resultSet.columns.length; k++) {
+      for (var k = 0; k < resultSet.columns.length; k++) {
         var colName = resultSet.columns[k].name;
         var colLabel = resultSet.columns[k].label;
         var colJoin = resultSet.columns[k].join;
@@ -55,14 +55,16 @@ define(["N/search"], function (search) {
         // Se la colonna contiene una formula:
         if (colName.includes('formula')) {
           // Ciclo su tutti i tipi di formula:
-          for (var chiave of Object.keys(fIndex)) {
+          for (var i = 0; i < Object.keys(fIndex).length; i++) {
+            var chiave = Object.keys(fIndex)[i];
             if (colName === chiave) {
               colName = (fIndex[chiave] === 0 ? chiave : (chiave + '_' + fIndex[chiave]));
               // Se ho un raggruppamento oppure no:
               if (colGroup) {
                 // Faccio lo stesso che ho fatto per le formule, 
                 // perchè se ho un raggruppamento diverso la numerazione deve ripartire da 0 e quindi non devo mettere "_" seguito dal numero
-                for (var chiaveG of Object.keys(gIndex)) {
+                for (var j = 0; j < Object.keys(gIndex).length; j++) {
+                  var chiaveG = Object.keys(gIndex)[j];
                   if (colGroup === chiaveG) {
                     // Attenzione: anche in questo caso se l'indice è a 0 non deve essere aggiungo:
                     colName = colGroup + '(' + colName.split('_')[0] + ((fIndex[chiave] === 0 || gIndex[chiaveG] ===0) ? ')' : ')_' + Math.min(fIndex[chiave], gIndex[chiaveG])); // Prendo il minimo valore tra i 2
