@@ -62,10 +62,6 @@ define(["N/search"], function (search) {
           value: colValue
         });
       }
-      log.debug({
-        title: 'objRow:',
-        details: objRow
-      })
       arrItems.push(objRow);
       // finally:
       i++;
