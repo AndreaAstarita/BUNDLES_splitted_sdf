@@ -22,7 +22,7 @@ define(["N/search"], function (search) {
     });
 
     if (dynamicFilters[0]) {
-      itemSearchObj.filters = dynamicFilters;
+      itemSearchObj.filters = itemSearchObj.filters.concat(dynamicFilters);
     }
 
     var arrItems = [];
