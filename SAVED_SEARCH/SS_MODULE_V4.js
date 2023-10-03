@@ -15,7 +15,26 @@ define(["N/search"], function (search) {
 
     return resultArray;
   }
+  // FUNZIONE CHE RESTITUISCE LA FORMA CONTRATTA DELL'OUTPUT
+  function compressOutput(outputComplete) {
+    var outputCompressed = [];
+    for (j = 0; j < outputComplete.length; j++) {
+      var elSS = {};
+      for (i = 0; i < outputComplete[j].length; i++) {
+        if (Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value[0]) {
+          log.debug("campo di tipo lista:", outputComplete[j][i].value);
+          elSS[outputComplete[j][i].label] = outputComplete[j][i].value[0].text;
+        } else {
+          elSS[outputComplete[j][i].label] = outputComplete[j][i].value;
+        }
 
+      }
+      outputCompressed.push(elSS);
+    }
+    return outputCompressed;
+  }
+
+  //FUNZIONE PRINCIPALE
   function ssResults(SavedSearch, dynamicFilters) {
     var itemSearchObj = search.load({
       id: SavedSearch,
