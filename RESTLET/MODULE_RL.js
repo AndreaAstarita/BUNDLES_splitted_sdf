@@ -28,6 +28,33 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
             });
             return internalId;
         }
+        function setPostingPeriod(trandate, rec) {
+            var tdArray = trandate.split("/");
+            var m = '';
+            if (tdArray[1] === '01') { m = 'Jan ' }
+            if (tdArray[1] === '02') { m = 'Feb ' }
+            if (tdArray[1] === '03') { m = 'Mar ' }
+            if (tdArray[1] === '04') { m = 'Apr ' }
+            if (tdArray[1] === '05') { m = 'May ' }
+            if (tdArray[1] === '06') { m = 'Jun ' }
+            if (tdArray[1] === '07') { m = 'Jul ' }
+            if (tdArray[1] === '08') { m = 'Aug ' }
+            if (tdArray[1] === '09') { m = 'Sep ' }
+            if (tdArray[1] === '10') { m = 'Oct ' }
+            if (tdArray[1] === '11') { m = 'Nov ' }
+            if (tdArray[1] === '12') { m = 'Dec ' }
+            var y = tdArray[2];
+            var textPeriod = m + y;
+            log.debug({
+                title: 'textPeriod: ',
+                details: textPeriod
+            });
+            rec.setText({ fieldId: 'postingperiod', value: textPeriod, ignoreFieldChange: true });
+            log.debug({
+                title: 'TextPeriod inserito nel sistema: ',
+                details: rec.getValue({ fieldId: 'postingperiod' })
+            });
+        }
         // Vediamo se funziona l'upload automatico
         function getInputFields(K, F, rec, typesObj, keyField) {
             // Condizioni di Esistenza:
@@ -86,11 +113,19 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         // Find the corresponding Internal ID:
 
                         var internalId = searchIntID(recordType, extValue, keyField);
+                        log.debug({
+                            title: 'internalId da externalId:',
+                            details: '-' + internalId + '-'
+                        });
                         // GET EXCEPTION INVALID EXTERNALID:
-                        if (!internalId || internalId === '') {
+                        if (!internalId || internalId === '' || internalId === null) {
+                            log.debug({
+                                title: 'sono in exception:',
+                                details: 'internalID da externalID NON TROVATO'
+                            });
                             var exception_err = 'Invalid field value ' + extValue + ' for ' + recordType;
-                            // throw exception_err;
-                            return exception_err;
+                            throw exception_err;
+                            //return exception_err;
                         }
 
                         // Assign the corresponding Internal ID:
@@ -108,10 +143,15 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         title: 'Data inserita nel sistema: ',
                         details: rec.getValue({ fieldId: K })
                     });
+                    // AGGIUNGO ECCEZIONE PER IL CAMPO TRANDATE CHE DEVE SETTARE ANCHE IL "POSTING PERIOD"
+                    if (K === 'trandate') {
+                        setPostingPeriod(K, rec);
+                    }
                 }
             }
 
         }
+        
         function insertInputSublistFields(list, K, F, rec, typesObj, keyField) {
             if (typesObj.select.indexOf(K) === -1 && typesObj.date.indexOf(K) === -1) {
                 try {
@@ -132,7 +172,7 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                 if (Object.keys(F)[0] === 'internalId') {
                     log.debug({
                         title: 'Istruzione Inserimento campi lista di Linea:',
-                        details: 'rec.setCurrentSublistValue({ sublistId:' + list + ', fieldId:' + K + ', value:'+F.internalId+' forceSyncSourcing: true });'
+                        details: 'rec.setCurrentSublistValue({ sublistId:' + list + ', fieldId:' + K + ', value:' + F.internalId + ' forceSyncSourcing: true });'
                     });
                     try {
                         rec.setCurrentSublistValue({ sublistId: list, fieldId: K, value: F.internalId, forceSyncSourcing: true });
@@ -146,7 +186,7 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         title: K,
                         details: rec.getCurrentSublistValue({ sublistId: list, fieldId: K })
                     });
-            
+
                 } else {
                     log.debug('internal id ASSENTE');
                     // Get external ID:
@@ -169,15 +209,15 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         details: extValue
                     });
                     // Find the corresponding Internal ID:
-            
+
                     var internalId = searchIntID(recordType, extValue, keyField);
                     // GET EXCEPTION INVALID EXTERNALID:
                     if (!internalId || internalId === '') {
                         var exception_err = 'Invalid field value ' + extValue + ' for ' + recordType;
-                        // throw exception_err;
-                        return exception_err;
+                        throw exception_err;
+                        // return exception_err;
                     }
-            
+
                     // Assign the corresponding Internal ID:
                     rec.setCurrentSublistValue({ sublistId: list, fieldId: K, value: internalId, forceSyncSourcing: true });
                     log.debug({
@@ -337,6 +377,7 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         title: 'SONO IN CREAZIONE'
                     });
                 }
+                
                 // SONO IN UPDATE:
                 else {
                     var REC = record.load({
@@ -411,15 +452,14 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         /*if (recordType === "customerpayment" ||
                             (recordType === "creditmemo" && key === "apply")) { // Nel caso della CreditMemo ho sia items normali che Items da flaggare e quindi imposto la condizione sia sul recordType che sulla Sublist
                         */
-                        if (key === "apply") {
-                            
+                        if (key === "apply") { // "credit" se voglio associare delle JE invece che fare il pagamento
+
                             if (recordType === "customerpayment") {
-                                 var totField = 'payment'
-                             } else {
-                                 var totField = 'total'
-                             }
-                            
-                            
+                                var totField = 'payment'
+                            } else {
+                                var totField = 'total'
+                            }
+
                             log.debug({
                                 title: 'Payment prima delle righe:',
                                 details: REC.getValue({ fieldId: totField })
@@ -525,7 +565,9 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
 
                             if (recordType === "customerpayment") {
                                 // Assegno i totali del pagamento
-                                REC.setValue({ fieldId: 'payment', value: paymentAssigned });
+                                if(paymentAssigned > 0){
+                                    REC.setValue({ fieldId: 'payment', value: paymentAssigned });
+                                }
                                 REC.setValue({ fieldId: 'total', value: paymentAssigned });
                                 REC.setValue({ fieldId: 'applied', value: sumApplied });
                                 REC.setValue({ fieldId: 'unapplied', value: (paymentAssigned - sumApplied) });
@@ -535,6 +577,108 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                             }
 
                             // fine assegnazione totali del pagameto
+
+                        }
+                        else if (key === "credit" && recordType === "customerpayment") { // "credit" se voglio associare delle JE invece che fare il pagamento
+
+                            var totField = 'payment'
+                            
+                            log.debug({
+                                title: 'Payment prima delle righe: Aggancio alla JE',
+                                details: REC.getValue({ fieldId: totField })
+                            });
+                            // var paymentAssigned = REC.getValue({ fieldId: totField });
+
+                            // var sumApplied = 0;
+                            // REsetto a false tutte le linee prima di selezionare quelle giuste:
+                            var nLines = REC.getLineCount({
+                                sublistId: key
+                            });
+                            for (var iii = 0; iii < nLines; iii++) {
+                                REC.selectLine({
+                                    sublistId: key,
+                                    line: iii
+                                });
+                                log.debug({
+                                    title: 'resetto a false la linea:' + iii
+                                });
+                                REC.setCurrentSublistValue({
+                                    sublistId: key,
+                                    fieldId: 'apply',
+                                    value: false,
+                                });
+                            } // Fine reset linee
+
+                            var lines = inputDatas[key];
+                            log.debug({
+                                title: 'Cominciano gli items da flaggare'
+                            });
+                            // Non so perchè ma questo try/catch è fondamentale
+                            try {
+                                lines.forEach(function (item) {
+                                    // CICLO SUGLI ELEMENTI DELLA SINGOLA LINEA:
+                                    for (var lineakey in item) {
+                                        // SE NON HO SUBRECORDS:
+                                        if (Array.isArray(item[lineakey]) !== true) {
+                                            if (lineakey === "refnum") {
+                                                var refnum = item[lineakey];
+                                            } else if (lineakey === "amount") {
+                                                var amount = item[lineakey];
+                                            }
+                                        }
+                                    } // Fine ciclo elementi linea
+                                    log.debug({
+                                        title: 'refnum:' + refnum + '  amount: ' + amount
+                                    });
+
+                                    // cerca la linea con il campo refnum corrispondente alla variabile e poi la seleziona per assegnare i valori di debit e credit
+                                    var lineApply = REC.findSublistLineWithValue({
+                                        sublistId: key,
+                                        fieldId: 'refnum',
+                                        value: refnum
+                                    });
+                                    log.debug('lineApply', lineApply);
+                                    // Seleziona la linea che diventerà la currentLine
+                                    REC.selectLine({
+                                        sublistId: key,
+                                        line: lineApply
+                                    });
+                                    log.debug({
+                                        title: 'ho trovato la linea'
+                                    });
+                                    REC.setCurrentSublistValue({
+                                        sublistId: key,
+                                        fieldId: 'apply',
+                                        value: true,
+                                    });
+                                    log.debug({
+                                        title: 'ho messo Apply CREDITS: true'
+                                    });
+                                    // set amount
+                                    REC.setCurrentSublistValue({
+                                        sublistId: key,
+                                        fieldId: 'amount',
+                                        value: amount
+                                    });
+                                    log.debug({
+                                        title: 'ho messo amount JE:',
+                                        details: REC.getCurrentSublistValue({
+                                            sublistId: key,
+                                            fieldId: 'amount'
+                                        })
+                                    });
+                                    REC.commitLine({
+                                        sublistId: key,
+                                        ignoreRecalc: true,
+                                    });
+                                    // sumApplied += amount; // aggiorno la somma
+                                }); // fine ciclo sulle linee
+                            } catch (e) {
+                                log.debug({
+                                    title: 'Errore nella assegnazione delle righe JE:',
+                                    details: e
+                                });
+                            }
 
                         }
                         else {
@@ -721,15 +865,17 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                 });
                 if (!e.message) {
                     var error = e;
-                    log.debug('e.message is undefined. Set error to e');
+                    log.debug('e.message is undefined.<br>Set error to e:', e);
                 } else {
                     var error = e.message;
-                    log.debug('e.message is defined. Set error to e.message');
+                    log.debug('e.message is defined.<br>Set error to e.message:', e.message);
                 }
+
                 return {
                     error: {
                         code: e.name,
-                        message: e.message
+                        message: e.message,
+                        full_error: (e.message ? (e.name + ': ' + e.message) : e)
                     }
                 };
             } // END CATCH
