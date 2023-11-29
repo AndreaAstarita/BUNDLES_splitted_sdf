@@ -58,6 +58,9 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
         // Serve a mappare le linee dei campi nel caso non siano perfettamente allineate con i lineID che ci vengono passati dal Payload
         // Viene utilizzato solo nel caso di trasformazione dei recordType
         function lineMapping(sublist, subField, rec) {
+            var sublistCount = rec.getLineCount({
+                sublistId: sublist, //custom record add recmach to the connected field(?)
+            });
             var lineMap = {}
             for (var kk = 0; kk < sublistCount; kk++) {
                 rec.selectLine({
@@ -402,16 +405,17 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                 }
                 // SONO IN TRANSFORM: createdfrom
                 else if (parentRecord !== '') {
+                    log.debug({
+                        title: 'SONO IN TRASFORM',
+                        details: 'Origine: ' + parentRecord + '<br>Trasformazione: ' + recordType + '<br>ID Parent: ' + inputDatas[parentRecordKeyField].internalId
+                    });
                     var REC = record.transform({
                         fromType: parentRecord,
                         fromId: inputDatas[parentRecordKeyField].internalId,
                         toType: recordType,
                         isDynamic: true,
                     });
-                    log.debug({
-                        title: 'SONO IN TRASFORM',
-                        details: 'Origine: ' + parentRecord + '<br>Trasformazione: ' + recordType
-                    });
+
                 }
                 // SONO IN UPDATE:
                 else {
@@ -718,13 +722,13 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                         } // FINE DELLE ECCEZIONI!!
                         else {
                             // REcord nuovo con nuovi subrecord:
-                            if (Int_ID == '' &&  parentRecord === '') {
+                            if (Int_ID == '' && parentRecord === '') {
                                 REC.selectNewLine({
                                     sublistId: key
                                 });
                                 var lines = inputDatas[key];
                                 log.debug({
-                                    title: 'Cominciano gli items'
+                                    title: 'Cominciano gli items in creazione:'
                                 });
 
                                 // CICLO SULLE LINEE:
@@ -774,10 +778,111 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                                     });
                                 });
                             } // FINE CREAZIONE
+                            else if (Int_ID == '' && parentRecord !== '') {
+                                var lines = inputDatas[key];
+                                log.debug({
+                                    title: 'Cominciano gli items in transform:'
+                                });
+                                log.debug('lineMapping:', 'lineMapping(' + key + ', ' + recordTypeLineID + ', ' + REC + ')');
+                                var lineMap = lineMapping(key, recordTypeLineID, REC);
+
+                                // CICLO SULLE LINEE:
+                                lines.forEach(function (item) {
+
+                                    var nLine = lineMap[item[recordTypeLineID]];
+                                    log.debug({
+                                        title: 'nLine',
+                                        details: nLine
+                                    });
+                                    var selectedLine = REC.selectLine({
+                                        sublistId: key,
+                                        line: nLine
+                                    });
+
+                                    // CICLO SUGLI ELEMENTI DELLA SINGOLA LINEA:
+                                    for (var lineakey in item) {
+                                        // SE NON HO SUBRECORDS:
+                                        if (Array.isArray(item[lineakey]) !== true) {
+                                            if (nLine == -1) {
+                                                insertInputSublistFields(key, lineakey, item[lineakey], REC, fieldObjLines, keyField);
+                                            }
+                                            else {
+                                                updateInputSublistFields(key, lineakey, item[lineakey], selectedLine, fieldObjLines);
+                                            }
+                                        }
+                                        // Se invece ho dei subrecords:
+                                        else {
+                                            log.debug({
+                                                title: recordTypeLineID,
+                                                details: item[recordTypeLineID]
+                                            });
+                                            // SE LA LINEA è NUOVA:
+                                            if (nLine == -1) {
+                                                var subrecordInvDetail = REC.getCurrentSublistSubrecord({
+                                                    sublistId: key,
+                                                    fieldId: lineakey
+                                                });
+                                            } else {
+                                                // Recupero il numero della linea che sto considerando anche senza avere un campo che contiene il progressivo. Fantastico!!! 
+                                                var currentLine = REC.findSublistLineWithValue({ sublistId: key, fieldId: recordTypeLineID, value: item[recordTypeLineID] });
+                                                log.debug({
+                                                    title: 'currentLine',
+                                                    details: currentLine
+                                                });
+
+                                                var subrecordInvDetail = REC.getCurrentSublistSubrecord({
+                                                    sublistId: key,
+                                                    fieldId: lineakey
+                                                });
+                                            }
+
+                                            // Get fields Subrecord:
+                                            var fieldNamesSubrecord = REC.getFields({ fieldId: lineakey });
+                                            var fieldObjSubrec = {
+                                                date: new Array(),
+                                                select: new Array(),
+                                                string: new Array()
+                                            };
+                                            fieldObjSubrec = getFieldTypes(fieldNamesSubrecord, REC, fieldObjSubrec, 'subrecord', key);
+                                            log.debug({
+                                                title: 'fieldObjSubrec.date',
+                                                details: fieldObjSubrec.date
+                                            });
+                                            log.debug({
+                                                title: 'fieldObjSubrec.string',
+                                                details: fieldObjSubrec.string
+                                            });
+                                            log.debug({
+                                                title: 'fieldObjSubrec.select',
+                                                details: fieldObjSubrec.select
+                                            });
+                                            var subLines = item[lineakey];
+                                            subLines.forEach(function (subrec) {
+                                                for (var subreckey in subrec) {
+                                                    log.debug({
+                                                        title: subreckey,
+                                                        details: subrec[subreckey]
+                                                    });
+                                                    getInputFields(subreckey, subrec[subreckey], subrecordInvDetail, fieldObjSubrec);
+                                                }
+                                            });
+                                        }
+                                    } // FINE CAMPI LINEA 
+                                    if (nLine == -1) {
+                                        REC.commitLine({
+                                            sublistId: key
+                                        });
+                                    } else {
+                                        selectedLine.commitLine({
+                                            sublistId: key
+                                        });
+                                    }
+                                });
+                            } // FINE TRASFORMAZIONE LINEE
                             else {
                                 var lines = inputDatas[key];
                                 log.debug({
-                                    title: 'Cominciano gli items'
+                                    title: 'Cominciano gli items in update:'
                                 });
                                 // CICLO SULLE LINEE:
                                 lines.forEach(function (item) {
