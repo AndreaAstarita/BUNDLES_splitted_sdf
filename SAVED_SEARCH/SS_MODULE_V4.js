@@ -15,17 +15,25 @@ define(["N/search"], function (search) {
 
     return resultArray;
   }
+  function noDuplicati(oldValueElement, label, name){
+    return (!oldValueElement ? label : "Etichetta Duplicata campo: "+ name)
+  }
   // FUNZIONE CHE RESTITUISCE LA FORMA CONTRATTA DELL'OUTPUT
   function compressOutput(outputComplete) {
     var outputCompressed = [];
     for (j = 0; j < outputComplete.length; j++) {
       var elSS = {};
+      
       for (i = 0; i < outputComplete[j].length; i++) {
+        var labelCompress = noDuplicati(elSS[outputComplete[j][i].label], outputComplete[j][i].label, outputComplete[j][i].name)
         if (Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value[0]) {
-          log.debug("campo di tipo lista:", outputComplete[j][i].value);
-          elSS[outputComplete[j][i].label] = outputComplete[j][i].value[0].text;
-        } else {
-          elSS[outputComplete[j][i].label] = outputComplete[j][i].value;
+          // log.debug("campo di tipo lista:", outputComplete[j][i].value);
+          elSS[labelCompress] = outputComplete[j][i].value[0].text;
+        } else if(Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value.length===0){
+          elSS[labelCompress] = "";
+        }
+        else {
+          elSS[labelCompress] = outputComplete[j][i].value;
         }
 
       }
@@ -97,7 +105,8 @@ define(["N/search"], function (search) {
     return arrItems;
   }
   return {
-    ssResults: ssResults
+    ssResults: ssResults,
+    compressOutput: compressOutput
   };
 });
 /*
