@@ -1,0 +1,68 @@
+<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+    xmlns:o="urn:schemas-microsoft-com:office:office"
+    xmlns:x="urn:schemas-microsoft-com:office:excel"
+    xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+    xmlns:html="http://www.w3.org/TR/REC-html40">
+
+    <Styles>
+    <Style ss:ID="s63">
+        <Font x:CharSet="204" ss:Size="12" ss:Color="#000000" ss:Bold="1" ss:Underline="Single"/>
+    </Style>
+     <Style ss:ID="s62">
+        <NumberFormat ss:Format="Short Date"/>
+    </Style>
+    <Style ss:ID="s64">
+        <NumberFormat ss:Format="Fixed"/>
+    </Style>
+    </Styles>
+    <Worksheet ss:Name="Sheet1">
+    <!-- Tabella risultante quando genero il report : sembra che manchi una colonna, ma non sono sicuro-->
+        <Table>
+        <Column ss:AutoFitWidth="0" ss:Width="332.25"/>
+            <Row>
+            <!--
+                <Cell><Data ss:Type="String">Location</Data></Cell>   
+                <Cell><Data ss:Type="String">Subsidiary</Data></Cell>
+                <Cell><Data ss:Type="String">Account Manager</Data></Cell>
+                <Cell><Data ss:Type="String">Document Number</Data></Cell>
+                <Cell><Data ss:Type="String">Ricavi - Costi - Importo Ordinato</Data></Cell>
+                -->
+             <% data.values[0].forEach(element=> { %>
+                    <Cell><Data ss:Type="String"><%=element.label%></Data></Cell>
+             <% }); %>
+            </Row>
+            <!-- Non ci devono essere spazi tra il tag Data e il suo contenuto -->
+            <!-- <Data ss:Type="DateTime"> NON FUNZIONA!!! DEVO USARE LE DATE COME STRINGHE!!! DEVO ANCHE DIVIDERE I CAMPI LISTA DAGLI ALTRI PERCHè IL MODULO SS_MODULE_V4 LI-->
+            <%for(var i=0; i < data.values.length; i++ ){ %>
+                    <Row>
+                        <%for(var j=0; j < (data.values[i].length); j++ ){ 
+                            // const selectFields=["subsidiary"];
+                            var linkFields = data.dataType.campiLink;
+                            var numFields = data.dataType.campiNum;
+                            if(linkFields.includes(data.values[i][j].name)){%>
+                                <Cell><Data ss:Type="String"><%=data.values[i][j].value[0].text%></Data></Cell>
+                            <% }else if(!numFields.includes(data.values[i][j].name)){%>
+                                <Cell><Data ss:Type="String"><%=data.values[i][j].value%></Data></Cell>
+                            <%}else{%>
+                                <Cell ss:StyleID="s64"><Data ss:Type="Number"><%=getExcelCurrency(data.values[i][j].value)%></Data></Cell>
+                        <%}} %>
+                    </Row>
+            <% } %>
+            <!--
+            <%for(var i=0; i < data.values.values.length; i++ ){%>
+                <Row>
+                    <Cell><Data ss:Type="String"><%=data.values.values[i].location.value%></Data></Cell>
+                    <Cell><Data ss:Type="String"><%=data.values.values[i].subsidiary.value%></Data></Cell>
+                    <Cell><Data ss:Type="String"><%=data.values.values[i].accmanager.value%></Data></Cell>
+                    <Cell><Data ss:Type="String"><%=data.values.values[i].docnum.value%></Data></Cell>
+                    <Cell><Data ss:Type="String"><%=data.values.values[i].sommaalgebrica%></Data></Cell>
+                </Row>
+            <%}%>
+            <Row>
+                <Cell><Data ss:Type="String">=VALORE("0,98765")</Data></Cell>
+            </Row>
+            -->
+        </Table>
+    </Worksheet>
+</Workbook>
