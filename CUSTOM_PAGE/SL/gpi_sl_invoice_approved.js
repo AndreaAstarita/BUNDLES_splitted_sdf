@@ -180,15 +180,40 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         }
 
         // Aggiungo i campi: (parametrizzati in base allo stesso parametro)
-        function creaMascheraFiltri(filtriObj) {
+        function creaMascheraFiltri(filtriObj, campiData, campiNum, campiLink) {
             for (let ii = 0; ii < filtriObj.length; ii++) {
-                form.addField({
-                    id: 'custpage_' + filtriObj[ii].name,
-                    type: serverWidget.FieldType.SELECT,
-                    label: 'Società controllata',
-                    source: filtriObj[ii].source,
-                    container: 'custpage_filters'
-                }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
+
+
+                if (campiLink.includes(filtriObj[ii].name)) {
+                    form.addField({
+                        id: 'custpage_' + filtriObj[ii].name,
+                        type: serverWidget.FieldType.SELECT,
+                        label: filtriObj[ii].name,
+                        source: filtriObj[ii].source,
+                        container: 'custpage_filters'
+                    }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
+
+                } else if (campiData.includes(filtriObj[ii].name)) {
+                    // Date Project:
+                    form.addField({
+                        id: 'custpage_' + filtriObj[ii].name,
+                        type: serverWidget.FieldType.DATE,
+                        label: filtriObj[ii].name,
+                        container: 'custpage_filters'
+                    }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
+
+
+                } else if (campiNum.includes(filtriObj[ii].name)) {
+                    // Date Project:
+                    form.addField({
+                        id: 'custpage_' + filtriObj[ii].name,
+                        type: serverWidget.FieldType.FLOAT,
+                        label: filtriObj[ii].name,
+                        container: 'custpage_filters'
+                    }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
+
+                }
+
             }
         }
 
@@ -434,6 +459,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             container: 'custpage_reports'
                         }).defaultValue = renderedReport;
             */
+
+
             // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
             form.addSubtab({
                 id: 'custpage_asof_resulttab',
