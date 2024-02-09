@@ -442,7 +442,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
 
-            creaMascheraFiltri(filtriObj); // Popolo la maschera con i filtri
+            creaMascheraFiltri(filtriObj, campiData, campiNum, campiLink); // Popolo la maschera con i filtri
             /*
                         form.getField({
                             id: 'custpage_details_totals'
@@ -461,26 +461,25 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             */
 
 
+            function creaSubtub(arrReports){
+                for (var itab = 0; itab < arrReports.length; itab++) {
+                    const element = arrReports[itab];
+                    form.addSubtab({
+                        id: 'custpage_asof_resulttab'+itab,
+                        label: 'REPORT'+itab
+                    });
+                    form.addField({
+                        id: 'custpage_html_template'+itab,
+                        type: serverWidget.FieldType.INLINEHTML,
+                        label: 'Report data',
+                        container: 'custpage_asof_resulttab'+itab
+                    }).defaultValue = arrReports[itab];
+                }
+            }
+
             // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
-            form.addSubtab({
-                id: 'custpage_asof_resulttab',
-                label: 'REPORT'
-            });
-            form.addField({
-                id: 'custpage_html_template',
-                type: serverWidget.FieldType.INLINEHTML,
-                label: 'Report data',
-                container: 'custpage_asof_resulttab'
-            }).defaultValue = renderedReport;
-
-            // Date Project:
-            form.addField({
-                id: 'custpage_approved_date',
-                type: serverWidget.FieldType.DATE,
-                label: "Data approvazione",
-                container: 'custpage_filters'
-            }).defaultValue = ((approved_date !== null && approved_date !== '') ? approved_date : '');
-
+            // Lancio la funzione che genera tutti i tab e i subtab che contengono le SS.
+            creaSubtub(arrReports);
 
             // Campo fittizio HIDDEN che serve per abilitare il report in excel: 
             // se viene settato a T il report viene abilitato, altrimenti no. 
@@ -503,13 +502,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 id: 'custpage_approved_invoices_button',
                 functionName: 'statusApproved'
             });
-            /*
-            form.addButton({
-                id: 'buttonid',
-                label: 'Test',
-                functionName: 'setValTestFunc'
-            });
-            */
+            
             var today = new Date();
 
             // Distinzione tra caricamento della pagina e creazione dell'excel, basato sul campo fittizio
