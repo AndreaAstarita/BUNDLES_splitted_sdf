@@ -2,7 +2,7 @@
  * @NApiVersion 2.1
  * @NScriptType Suitelet
  */
-define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/url', 'N/file', 'N/https', 'N/translation', 'N/format', 'N/runtime', './../../BUNDLES/SAVED_SEARCH/SS_MODULE_V4', './../../LIB/./underscore_ns'],
+define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/url', 'N/file', 'N/https', 'N/translation', 'N/format', 'N/runtime', './../../SAVED_SEARCH/SS_MODULE_V4', './../LIB/underscore_ns'],
     /**
      * @param {log} log
      */
@@ -112,14 +112,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         }
 
         // Campi calcolati e SS: (eventuali campi calcolati da aggiungere alla form) 
-        function getOperationsToData(f, excel_flag, ssInvoice) {
+        function getOperationsToData(f, excel_flag, ssMain) {
             if (f.length > 0) {
-                res = ssModule.ssResults(ssInvoice, f);
+                res = ssModule.ssResults(ssMain, f);
                 log.debug({
                     title: "Ho dei filtri"
                 });
             } else {
-                res = ssModule.ssResults(ssInvoice, []);
+                res = ssModule.ssResults(ssMain, []);
                 log.debug({
                     title: "non ho filtri"
                 });
@@ -180,9 +180,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         }
 
         // Aggiungo i campi: (parametrizzati in base allo stesso parametro)
-        function creaMascheraFiltri(filtriObj, campiData, campiNum, campiLink) {
+        function creaMascheraFiltri(form, filtriObj, campiData, campiNum, campiLink) {
             for (let ii = 0; ii < filtriObj.length; ii++) {
-
+                log.debug({
+                    title: "campiData:<br>campiNum:<br>campiLink:",
+                    details: campiData+'<br>'+campiNum+'<br>'+campiLink
+                });
 
                 if (campiLink.includes(filtriObj[ii].name)) {
                     form.addField({
@@ -221,27 +224,30 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         const onRequest = (scriptContext) => {
             // Get Connection Parameters:
             var scriptObj = runtime.getCurrentScript();
-            var ssInvoice = scriptObj.getParameter({ name: 'custscript_ss_riferimento' });
+            var ssMain = scriptObj.getParameter({ name: 'custscript_ss_rif1' });
+            var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
+            
             // PArametri da trasformare in Array:
-            var campiData = scriptObj.getParameter({ name: 'custscript_campi_data' }).split(',');
-            var campiNum = scriptObj.getParameter({ name: 'custscript_campi_num' }).split(',');
+            var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
+            var campiNum = scriptObj.getParameter({ name: 'custscript_campi_numss' }).split(',');
             // campiLink == > Deve essere passato in formato oggetto
-            var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_link' }));
+            var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
-            var filtriObj = scriptObj.getParameter({ name: 'custscript_oggetto_filtro' });
+            var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_oggetto_filtro' }));
             var pageTitle = scriptObj.getParameter({ name: 'custscript_pageTitle' });
             var csAssociato = scriptObj.getParameter({ name: 'custscript_clientScript' });
-            var templateHtml = scriptObj.getParameter({ name: 'custscript_templateHtml' });
+            var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtmltest' });
             var templateExcel = scriptObj.getParameter({ name: 'custscript_templateExcel' });
 
 
-            log.debug('PARAMETRI DEPLOYMENT:<br>ssInvoice<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
-                '<br><br>' + ssInvoice + '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
+            log.debug('PARAMETRI DEPLOYMENT:<br>ssMain<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
+                '<br><br>' + ssMain + '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
             // log.debug('campiLink:', JSON.parse(campiLink));
             var params = scriptContext.request.parameters;
             log.debug('params GET:', params);
-
+            log.debug('Oggetto filtro:', filtriObj);
+            log.debug('Oggetto filtro[0]:', filtriObj[0]);
             // if (scriptContext.request.method === 'GET') {
             // log.debug('GET', "sono nel get");
             // Richiamo i parametri passati
@@ -271,14 +277,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
             if (filters.length > 0) {
                 // var resData = getRicaviCosti(filters);
-                var resData2 = getOperationsToData(filters, params['custpage_asof_generate_excel'], ssInvoice);
+                var resData2 = getOperationsToData(filters, params['custpage_asof_generate_excel'], ssMain);
                 log.debug({
                     title: "resData2",
                     details: resData2
                 });
             } else {
                 // var resData = getRicaviCosti();
-                var resData2 = getOperationsToData([], params['custpage_asof_generate_excel'], ssInvoice);
+                var resData2 = getOperationsToData([], params['custpage_asof_generate_excel'], ssMain);
                 /*
                 log.debug({
                     title: "resData2",
@@ -286,6 +292,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 });
                 */
             }
+
+
             // Devo rimuovere alcuni elementi dell'array in base a ciò che voglio rappresentato nel report
             // myArray.splice(1, n); // Elimino n elementi a partire dall'indice indicato
             /* Per ora elimino le rappresentazioni con le somme. Ma NON CANCELLARE QUESTA PARTE!!!!!
@@ -350,6 +358,11 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 }).getContents();
             }
 
+            var res_SS2 = ssModule.ssResults(ss2, []);
+            log.debug({
+                title: "res_SS2",
+                details: res_SS2
+            });
 
             var urls = {};
             // RICORDA: nell'array "campiLink" la chiave è il campo della SS al quale il link farà riferimento, 
@@ -399,6 +412,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         dataType: dataType
                     };
 
+                    var data2 = {
+                        values: res_SS2,
+                        urls: urls,
+                        dataType: dataType
+                    };
+
                     // data.urls // Aggiungo le urls per i collegamenti href della tabella html
 
                     log.debug({
@@ -426,6 +445,39 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         title: "renderedReport:",
                         details: renderedReport
                     });
+                    // uso la libreria underscore_ns per popolare il template html con l'oggetto resData
+                    //var compiled = _.template(htmlFile.getContents(), { 'variable': 'dataReport' });
+                    // Uso la libreria underscore_ns.js perchè crea anche gli excel:
+                    var compiled = _.template(template);
+                    var compiled2 = _.template(template);
+                    log.debug({
+                        title: 'compiled:<br>getExcelDate:<br>getExcelCurrency:',
+                        details: compiled + '<br>' + getExcelDate + '<br>' + getExcelCurrency
+                    });
+                    // Aggiungo la formattazione per creare il report Excel:
+                    var renderedReport = compiled({
+                        data: data,
+                        format: format,
+                        getExcelDate: getExcelDate,
+                        getExcelCurrency: getExcelCurrency
+                    });
+                    log.debug({
+                        title: "renderedReport:",
+                        details: renderedReport
+                    });
+
+                    // Aggiungo la formattazione per creare il report Excel:
+                    var renderedReport2 = compiled2({
+                        data: data2,
+                        format: format,
+                        getExcelDate: getExcelDate,
+                        getExcelCurrency: getExcelCurrency
+                    });
+                    log.debug({
+                        title: "renderedReport2:",
+                        details: renderedReport2
+                    });
+
                 } else {
                     log.debug({
                         title: "resData2 è vuoto. Non genero il report"
@@ -442,7 +494,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
 
-            creaMascheraFiltri(filtriObj, campiData, campiNum, campiLink); // Popolo la maschera con i filtri
+            creaMascheraFiltri(form, filtriObj, campiData, campiNum, arrCampiLink); // Popolo la maschera con i filtri
             /*
                         form.getField({
                             id: 'custpage_details_totals'
