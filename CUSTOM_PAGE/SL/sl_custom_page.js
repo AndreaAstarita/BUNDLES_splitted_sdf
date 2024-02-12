@@ -224,9 +224,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         const onRequest = (scriptContext) => {
             // Get Connection Parameters:
             var scriptObj = runtime.getCurrentScript();
-            var ssMain = scriptObj.getParameter({ name: 'custscript_ss_rif1' });
-            var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
-            
+            // var ssMain = scriptObj.getParameter({ name: 'custscript_ss_rif1' });
+            // var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
+            var ssArr = JSON.parse(scriptObj.getParameter({ name: 'custscript_ss_rif2' }));
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
             var campiNum = scriptObj.getParameter({ name: 'custscript_campi_numss' }).split(',');
@@ -242,7 +242,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
             log.debug('PARAMETRI DEPLOYMENT:<br>ssMain<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
-                '<br><br>' + ssMain + '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
+                '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
             // log.debug('campiLink:', JSON.parse(campiLink));
             var params = scriptContext.request.parameters;
             log.debug('params GET:', params);
@@ -274,7 +274,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var filters = addFiltersNew(filtriObj);
             log.debug("I filtri che ho impostato:", filters);
             // params["filters"] = filters;
-
+            
             if (filters.length > 0) {
                 // var resData = getRicaviCosti(filters);
                 var resData2 = getOperationsToData(filters, params['custpage_asof_generate_excel'], ssMain);
@@ -424,27 +424,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         title: 'template:',
                         details: template
                     });
-                    // log.debug("data", data);
-                    // uso la libreria underscore_ns per popolare il template html con l'oggetto resData
-                    //var compiled = _.template(htmlFile.getContents(), { 'variable': 'dataReport' });
-                    // Uso la libreria underscore_ns.js perchè crea anche gli excel:
-                    var compiled = _.template(template);
-
-                    log.debug({
-                        title: 'compiled:<br>getExcelDate:<br>getExcelCurrency:',
-                        details: compiled + '<br>' + getExcelDate + '<br>' + getExcelCurrency
-                    });
-                    // Aggiungo la formattazione per creare il report Excel:
-                    var renderedReport = compiled({
-                        data: data,
-                        format: format,
-                        getExcelDate: getExcelDate,
-                        getExcelCurrency: getExcelCurrency
-                    });
-                    log.debug({
-                        title: "renderedReport:",
-                        details: renderedReport
-                    });
+                    
                     // uso la libreria underscore_ns per popolare il template html con l'oggetto resData
                     //var compiled = _.template(htmlFile.getContents(), { 'variable': 'dataReport' });
                     // Uso la libreria underscore_ns.js perchè crea anche gli excel:
