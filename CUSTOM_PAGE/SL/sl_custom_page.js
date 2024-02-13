@@ -100,13 +100,16 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var filtri = [];
             for (let index = 0; index < fObj.length; index++) {
                 var fEl = fObj[index];
-                filtri.push(
-                    search.createFilter({
-                        name: fEl.name,
-                        operator: fEl.operator,
-                        values: fEl.values
-                    })
-                );
+                if (fEl.values) {
+                    filtri.push(
+                        search.createFilter({
+                            name: fEl.name,
+                            operator: fEl.operator,
+                            values: fEl.values
+                        })
+                    );
+                }
+
             } // End loop filtri
             return filtri;
         }
@@ -184,7 +187,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             for (let ii = 0; ii < filtriObj.length; ii++) {
                 log.debug({
                     title: "campiData:<br>campiNum:<br>campiLink:",
-                    details: campiData+'<br>'+campiNum+'<br>'+campiLink
+                    details: campiData + '<br>' + campiNum + '<br>' + campiLink
                 });
 
                 if (campiLink.includes(filtriObj[ii].name)) {
@@ -226,7 +229,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var scriptObj = runtime.getCurrentScript();
             // var ssMain = scriptObj.getParameter({ name: 'custscript_ss_rif1' });
             // var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
-            var ssArr = JSON.parse(scriptObj.getParameter({ name: 'custscript_ss_rif2' }));
+            var ssArr = JSON.parse(scriptObj.getParameter({ name: 'custscript_ss_rif1' }));
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
             var campiNum = scriptObj.getParameter({ name: 'custscript_campi_numss' }).split(',');
@@ -248,6 +251,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             log.debug('params GET:', params);
             log.debug('Oggetto filtro:', filtriObj);
             log.debug('Oggetto filtro[0]:', filtriObj[0]);
+            log.debug('Oggetto SS:', ssArr);
+
             // if (scriptContext.request.method === 'GET') {
             // log.debug('GET', "sono nel get");
             // Richiamo i parametri passati
@@ -260,8 +265,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 if (chiave.startsWith("custpage_")) {
                     filtriPagina[chiave] = params[chiave]; // Solo per visualizzare
                     // Assegno il valore al filtro corrispondente:
-                    filtriObj.find(oI => oI['name'] === chiave.split('custpage_')[1]).values = params[chiave];
-                    // iiii++;
+                    if (filtriObj.find(oI => oI['name'] === chiave.split('custpage_')[1])) {
+                        filtriObj.find(oI => oI['name'] === chiave.split('custpage_')[1]).values = params[chiave];
+                        log.debug('Chiave:<br>param[chiave]:', chiave + '<br>' + params[chiave]);
+                    }
                 }
             }
             log.debug('filtriPagina:', filtriPagina);
@@ -274,24 +281,29 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var filters = addFiltersNew(filtriObj);
             log.debug("I filtri che ho impostato:", filters);
             // params["filters"] = filters;
-            
-            if (filters.length > 0) {
-                // var resData = getRicaviCosti(filters);
-                var resData2 = getOperationsToData(filters, params['custpage_asof_generate_excel'], ssMain);
-                log.debug({
-                    title: "resData2",
-                    details: resData2
-                });
-            } else {
-                // var resData = getRicaviCosti();
-                var resData2 = getOperationsToData([], params['custpage_asof_generate_excel'], ssMain);
-                /*
-                log.debug({
-                    title: "resData2",
-                    details: resData2
-                });
-                */
+            var resData = [];
+            for (var iss = 0; iss < ssArr.length; iss++) {
+                if (filters.length > 0) {
+                    // var resData = getRicaviCosti(filters);
+                    resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
+                    /*
+                    log.debug({
+                        title: "resData2",
+                        details: resData2
+                    });
+                    */
+                } else {
+                    // var resData = getRicaviCosti();
+                    resData.push(getOperationsToData([], params['custpage_asof_generate_excel'], ssArr[iss].name));
+                    /*
+                    log.debug({
+                        title: "resData2",
+                        details: resData2
+                    });
+                    */
+                }
             }
+
 
 
             // Devo rimuovere alcuni elementi dell'array in base a ciò che voglio rappresentato nel report
@@ -357,13 +369,13 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     id: templateHtml // ES: './../templates/template_html_invoice.html'
                 }).getContents();
             }
-
-            var res_SS2 = ssModule.ssResults(ss2, []);
-            log.debug({
-                title: "res_SS2",
-                details: res_SS2
-            });
-
+            /*
+                        var res_SS2 = ssModule.ssResults(ss2, []);
+                        log.debug({
+                            title: "res_SS2",
+                            details: res_SS2
+                        });
+            */
             var urls = {};
             // RICORDA: nell'array "campiLink" la chiave è il campo della SS al quale il link farà riferimento, 
             // mentre il valore è il recordType al quale si collega il campo
@@ -391,79 +403,67 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     title: "HO FILTRI",
                     details: filters
                 });
-                // Se ottengo dei dati dalla mia SS, allora creo il template
-                if (resData2[0]) {
-                    log.debug({
-                        title: "resData2 non è vuoto"
-                    });
-                    // var data = { values: resData };
+                var data = [];
+                var renderedReport = [];
+                for (var iss = 0; iss < ssArr.length; iss++) {
+                    // Se ottengo dei dati dalla mia SS, allora creo il template
+                    if (resData[iss][0]) {
+                        log.debug({
+                            title: "resData" + iss + " non è vuoto"
+                        });
+                        // var data = { values: resData };
 
 
-                    // Aggiungo ai campi passati anche le tipologie di dati in modo che la rappresentazione sia parametrica:
-                    var dataType = {
-                        campiData: campiData,
-                        campiNum: campiNum,
-                        campiLink: arrCampiLink
-                    };
+                        // Aggiungo ai campi passati anche le tipologie di dati in modo che la rappresentazione sia parametrica:
+                        var dataType = {
+                            campiData: campiData,
+                            campiNum: campiNum,
+                            campiLink: arrCampiLink
+                        };
+                        // Aggiungo i pezzi di data
+                        data.push(
+                            {
+                                values: resData[iss],
+                                urls: urls,
+                                dataType: dataType
+                            }
+                        );
 
-                    var data = {
-                        values: resData2,
-                        urls: urls,
-                        dataType: dataType
-                    };
+                        // data.urls // Aggiungo le urls per i collegamenti href della tabella html
 
-                    var data2 = {
-                        values: res_SS2,
-                        urls: urls,
-                        dataType: dataType
-                    };
+                        log.debug({
+                            title: 'template:',
+                            details: template
+                        });
 
-                    // data.urls // Aggiungo le urls per i collegamenti href della tabella html
+                        // uso la libreria underscore_ns per popolare il template html con l'oggetto resData
+                        //var compiled = _.template(htmlFile.getContents(), { 'variable': 'dataReport' });
+                        // Uso la libreria underscore_ns.js perchè crea anche gli excel:
+                        var compiled = _.template(template);
+                        log.debug({
+                            title: 'compiled:<br>getExcelDate:<br>getExcelCurrency:',
+                            details: compiled + '<br>' + getExcelDate + '<br>' + getExcelCurrency
+                        });
+                        // Aggiungo la formattazione per creare il report Excel:
+                        renderedReport.push(compiled({
+                            data: data[iss],
+                            format: format,
+                            getExcelDate: getExcelDate,
+                            getExcelCurrency: getExcelCurrency
+                        }));
+                        log.debug({
+                            title: "renderedReport:",
+                            details: renderedReport
+                        });
 
-                    log.debug({
-                        title: 'template:',
-                        details: template
-                    });
-                    
-                    // uso la libreria underscore_ns per popolare il template html con l'oggetto resData
-                    //var compiled = _.template(htmlFile.getContents(), { 'variable': 'dataReport' });
-                    // Uso la libreria underscore_ns.js perchè crea anche gli excel:
-                    var compiled = _.template(template);
-                    var compiled2 = _.template(template);
-                    log.debug({
-                        title: 'compiled:<br>getExcelDate:<br>getExcelCurrency:',
-                        details: compiled + '<br>' + getExcelDate + '<br>' + getExcelCurrency
-                    });
-                    // Aggiungo la formattazione per creare il report Excel:
-                    var renderedReport = compiled({
-                        data: data,
-                        format: format,
-                        getExcelDate: getExcelDate,
-                        getExcelCurrency: getExcelCurrency
-                    });
-                    log.debug({
-                        title: "renderedReport:",
-                        details: renderedReport
-                    });
-
-                    // Aggiungo la formattazione per creare il report Excel:
-                    var renderedReport2 = compiled2({
-                        data: data2,
-                        format: format,
-                        getExcelDate: getExcelDate,
-                        getExcelCurrency: getExcelCurrency
-                    });
-                    log.debug({
-                        title: "renderedReport2:",
-                        details: renderedReport2
-                    });
-
-                } else {
-                    log.debug({
-                        title: "resData2 è vuoto. Non genero il report"
-                    });
-                    var renderedReport = "Nessun risultato per i filtri inseriti";
+                    } else {
+                        log.debug({
+                            title: "resData2 è vuoto. Non genero il report"
+                        });
+                        var renderedReport = "Nessun risultato per i filtri inseriti";
+                    }
                 }
+
             } else {
                 // Decido che senza filtri non ho alcun tipo di rappresentazione.
                 log.debug({
@@ -493,25 +493,25 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             */
 
 
-            function creaSubtub(arrReports){
+            function creaSubtub(arrReports, ssArr) {
                 for (var itab = 0; itab < arrReports.length; itab++) {
                     const element = arrReports[itab];
                     form.addSubtab({
-                        id: 'custpage_asof_resulttab'+itab,
-                        label: 'REPORT'+itab
+                        id: 'custpage_asof_resulttab' + itab,
+                        label: ssArr[itab].subtab
                     });
                     form.addField({
-                        id: 'custpage_html_template'+itab,
+                        id: 'custpage_html_template' + itab,
                         type: serverWidget.FieldType.INLINEHTML,
                         label: 'Report data',
-                        container: 'custpage_asof_resulttab'+itab
+                        container: 'custpage_asof_resulttab' + itab
                     }).defaultValue = arrReports[itab];
                 }
             }
 
             // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
             // Lancio la funzione che genera tutti i tab e i subtab che contengono le SS.
-            creaSubtub(arrReports);
+            creaSubtub(renderedReport, ssArr);
 
             // Campo fittizio HIDDEN che serve per abilitare il report in excel: 
             // se viene settato a T il report viene abilitato, altrimenti no. 
@@ -534,7 +534,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 id: 'custpage_approved_invoices_button',
                 functionName: 'statusApproved'
             });
-            
+
             var today = new Date();
 
             // Distinzione tra caricamento della pagina e creazione dell'excel, basato sul campo fittizio
