@@ -255,7 +255,7 @@
                         // const selectFields=["subsidiary"];
                         var linkFields = data.dataType.campiLink;
                         var numFields = data.dataType.campiNum;
-                        if(linkFields.includes(data.values[i][j].name)){
+                        if(linkFields.includes(data.values[i][j].label)){
                             var hc = "";
                             // DEFINISCO LA CLASSE PER LE COLONNE NASCOSTE: nel mio caso, solo l'id della Invoice
                             // Hanno cambiato idea, non vogliono più che sia nascosto:
@@ -268,10 +268,10 @@
                             */
                             %>
                             <td class="<%=hc %>" id="<%=data.values[i][j].name+"_"+i%>">
-                                <a id="<%="href_"+data.values[i][j].name+"_"+i%>" href="<%=data.urls[data.values[i][j].name]+'&id='+data.values[i][j].value[0].value%>"
+                                <a id="<%="href_"+data.values[i][j].name+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
                                     target="_transaction"><%=data.values[i][j].value[0].text%></a>
                             </td>
-                        <%} else if(numFields.includes(data.values[i][j].name)){%>
+                        <%} else if(numFields.includes(data.values[i][j].label)){%>
                             <td id="<%=data.values[i][j].name+"_"+i%>">
                                 <%=format.format({type:format.Type.CURRENCY,value:Number(data.values[i][j].value)})%>
                             </td>

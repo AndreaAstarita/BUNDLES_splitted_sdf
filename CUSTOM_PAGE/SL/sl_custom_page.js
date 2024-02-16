@@ -186,11 +186,15 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         function creaMascheraFiltri(form, filtriObj, campiData, campiNum, campiLink) {
             for (let ii = 0; ii < filtriObj.length; ii++) {
                 log.debug({
-                    title: "campiData:<br>campiNum:<br>campiLink:",
-                    details: campiData + '<br>' + campiNum + '<br>' + campiLink
+                    title: "N Filtri:<br>campiData:<br>campiNum:<br>campiLink:",
+                    details: filtriObj.length+'<br>'+ campiData + '<br>' + campiNum + '<br>' + campiLink
                 });
 
                 if (campiLink.includes(filtriObj[ii].name)) {
+                    log.debug({
+                        title: "Filtro Select:",
+                        details: filtriObj[ii].name
+                    });
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.SELECT,
@@ -200,6 +204,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
 
                 } else if (campiData.includes(filtriObj[ii].name)) {
+                    log.debug({
+                        title: "Filtro Date:",
+                        details: filtriObj[ii].name
+                    });
                     // Date Project:
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
@@ -210,6 +218,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
                 } else if (campiNum.includes(filtriObj[ii].name)) {
+                    log.debug({
+                        title: "Filtro Number:",
+                        details: filtriObj[ii].name
+                    });
                     // Date Project:
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
@@ -220,6 +232,23 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
                 }
 
+            }
+        }
+        function creaSubtub(form, arrReports, ssArr) {
+            log.debug('sono in CREASUBTAB');
+            for (var itab = 0; itab < arrReports.length; itab++) {
+                log.debug('Tab'+itab, 'Label: '+ ssArr[itab].subtab);
+                const element = arrReports[itab];
+                form.addSubtab({
+                    id: 'custpage_asof_resulttab' + itab,
+                    label: ssArr[itab].subtab
+                });
+                form.addField({
+                    id: 'custpage_html_template' + itab,
+                    type: serverWidget.FieldType.INLINEHTML,
+                    label: 'Report data',
+                    container: 'custpage_asof_resulttab' + itab
+                }).defaultValue = arrReports[itab];
             }
         }
 
@@ -286,12 +315,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 if (filters.length > 0) {
                     // var resData = getRicaviCosti(filters);
                     resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
-                    /*
+                    
                     log.debug({
-                        title: "resData2",
-                        details: resData2
+                        title: "resData["+iss+']',
+                        details: resData[iss]
                     });
-                    */
+                    
                 } else {
                     // var resData = getRicaviCosti();
                     resData.push(getOperationsToData([], params['custpage_asof_generate_excel'], ssArr[iss].name));
@@ -405,6 +434,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 });
                 var data = [];
                 var renderedReport = [];
+                // CICLO SULLE DIVERSE SS:
                 for (var iss = 0; iss < ssArr.length; iss++) {
                     // Se ottengo dei dati dalla mia SS, allora creo il template
                     if (resData[iss][0]) {
@@ -460,7 +490,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         log.debug({
                             title: "resData2 è vuoto. Non genero il report"
                         });
-                        var renderedReport = "Nessun risultato per i filtri inseriti";
+                        renderedReport.push("Nessun risultato per i filtri inseriti");
                     }
                 }
 
@@ -491,28 +521,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             container: 'custpage_reports'
                         }).defaultValue = renderedReport;
             */
-
-
-            function creaSubtub(arrReports, ssArr) {
-                for (var itab = 0; itab < arrReports.length; itab++) {
-                    const element = arrReports[itab];
-                    form.addSubtab({
-                        id: 'custpage_asof_resulttab' + itab,
-                        label: ssArr[itab].subtab
-                    });
-                    form.addField({
-                        id: 'custpage_html_template' + itab,
-                        type: serverWidget.FieldType.INLINEHTML,
-                        label: 'Report data',
-                        container: 'custpage_asof_resulttab' + itab
-                    }).defaultValue = arrReports[itab];
-                }
-            }
-
-            // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
+// Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
             // Lancio la funzione che genera tutti i tab e i subtab che contengono le SS.
-            creaSubtub(renderedReport, ssArr);
-
+            creaSubtub(form, renderedReport, ssArr);
             // Campo fittizio HIDDEN che serve per abilitare il report in excel: 
             // se viene settato a T il report viene abilitato, altrimenti no. 
             form.addField({
