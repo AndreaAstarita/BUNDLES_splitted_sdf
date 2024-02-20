@@ -187,7 +187,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             for (let ii = 0; ii < filtriObj.length; ii++) {
                 log.debug({
                     title: "N Filtri:<br>campiData:<br>campiNum:<br>campiLink:",
-                    details: filtriObj.length+'<br>'+ campiData + '<br>' + campiNum + '<br>' + campiLink
+                    details: filtriObj.length + '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink
                 });
 
                 if (campiLink.includes(filtriObj[ii].name)) {
@@ -237,7 +237,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         function creaSubtub(form, arrReports, ssArr) {
             log.debug('sono in CREASUBTAB');
             for (var itab = 0; itab < arrReports.length; itab++) {
-                log.debug('Tab'+itab, 'Label: '+ ssArr[itab].subtab);
+                log.debug('Tab' + itab, 'Label: ' + ssArr[itab].subtab);
                 const element = arrReports[itab];
                 form.addSubtab({
                     id: 'custpage_asof_resulttab' + itab,
@@ -307,31 +307,59 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var tipoReport = params.custpage_details_totals;
 
             //var filters = addFilters(subsidiary, date, location);
-            var filters = addFiltersNew(filtriObj);
-            log.debug("I filtri che ho impostato:", filters);
+            // var filters = addFiltersNew(filtriObj);
+            // log.debug("I filtri che ho impostato:", filters);
+            /*
+            if (filters.length > 0) {
+                res = ssModule.ssResults(ssDatiFido, filters);
+                log.debug({
+                    title: "Ho dei filtri"
+                });
+            } else {
+                res = ssModule.ssResults(ssDatiFido, []);
+                log.debug({
+                    title: "non ho filtri"
+                });
+            }
+            */
             // params["filters"] = filters;
             var resData = [];
             for (var iss = 0; iss < ssArr.length; iss++) {
-                if (filters.length > 0) {
-                    // var resData = getRicaviCosti(filters);
-                    resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
-                    
+                var fSS = [];
+                if (filtriObj.length > 0) {
+                    for (let ifl = 0; ifl < filtriObj.length; ifl++) {
+                        if (filtriObj[ifl].ss === ssArr[iss].name){
+                            log.debug({
+                                title: "filtriObj["+ifl+"].ss:<br>ssArr["+iss+"].name:",
+                                details: filtriObj[ifl].ss +"<br>" + ssArr[iss].name
+                            });
+                            fSS.push(filtriObj[ifl]);
+                            log.debug({
+                                title: "fSS: " + iss+'<br>SS: '+ssArr[iss].name,
+                                details: fSS[iss]
+                            });
+                        }
+                    } // End Loop sui filtri;
                     log.debug({
-                        title: "resData["+iss+']',
+                        title: "addFiltersNew(fSS):",
+                        details: addFiltersNew(fSS)
+                    });
+                    resData.push(ssModule.ssResults(ssArr[iss].name, addFiltersNew(fSS)));
+                    
+                    // Esporto la funzione che esegue le operazioni sui campi fuori dalla libreria, perchè può essere complicata a pieacere.
+                    // Diversamente i filtri devono essere suddivisi sulle diverse SS.
+                    // Per adesso la disattivo per vedere come si comporta solo con i filtri:
+                    // resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
+/*
+                    log.debug({
+                        title: "resData[" + iss + ']',
                         details: resData[iss]
                     });
-                    
+*/
                 } else {
-                    // var resData = getRicaviCosti();
-                    resData.push(getOperationsToData([], params['custpage_asof_generate_excel'], ssArr[iss].name));
-                    /*
-                    log.debug({
-                        title: "resData2",
-                        details: resData2
-                    });
-                    */
+                    resData.push(ssModule.ssResults(ssArr[iss].name, []));
                 }
-            }
+            } // End Loop sulle search
 
 
 
@@ -387,14 +415,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 container: 'custpage_filters'
             }).defaultValue = "campo di test per verificare l'interazione tra SL e CL";
             */
-
+            var template;
             // Parametrizzo anche i template: 2 template, uno per l'excel e uno per l'html
             if (params['custpage_asof_generate_excel'] === 'T') {
-                var template = file.load({
+                template = file.load({
                     id: templateExcel // ES: './../templates/template_excel_invoice.xml'
                 }).getContents();
             } else {
-                var template = file.load({
+                template = file.load({
                     id: templateHtml // ES: './../templates/template_html_invoice.html'
                 }).getContents();
             }
@@ -409,12 +437,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // RICORDA: nell'array "campiLink" la chiave è il campo della SS al quale il link farà riferimento, 
             // mentre il valore è il recordType al quale si collega il campo
             var arrCampiLink = [];
+            var arrLinkFilters =[];
             for (const key in campiLink) {
                 if (campiLink.hasOwnProperty(key)) {
                     urls[key] = url.resolveRecord({
                         recordType: campiLink[key]
                     });
                     arrCampiLink.push(key);
+                    arrLinkFilters.push(campiLink[key]);
                 }
             }
 
@@ -427,7 +457,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 details: arrCampiLink
             });
 
-            if (filters.length > 0) {
+            if (filtriObj.length > 0) {
                 log.debug({
                     title: "HO FILTRI",
                     details: filters
@@ -483,7 +513,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         }));
                         log.debug({
                             title: "renderedReport:",
-                            details: renderedReport
+                            details: renderedReport[iss]
                         });
 
                     } else {
@@ -504,7 +534,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
 
-            creaMascheraFiltri(form, filtriObj, campiData, campiNum, arrCampiLink); // Popolo la maschera con i filtri
+            creaMascheraFiltri(form, filtriObj, campiData, campiNum, arrLinkFilters); // Popolo la maschera con i filtri
             /*
                         form.getField({
                             id: 'custpage_details_totals'
@@ -521,7 +551,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             container: 'custpage_reports'
                         }).defaultValue = renderedReport;
             */
-// Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
+            // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
             // Lancio la funzione che genera tutti i tab e i subtab che contengono le SS.
             creaSubtub(form, renderedReport, ssArr);
             // Campo fittizio HIDDEN che serve per abilitare il report in excel: 
