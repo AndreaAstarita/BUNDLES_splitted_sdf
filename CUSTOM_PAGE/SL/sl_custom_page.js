@@ -183,7 +183,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         }
 
         // Aggiungo i campi: (parametrizzati in base allo stesso parametro)
-        function creaMascheraFiltri(form, filtriObj, campiData, campiNum, campiLink) {
+        function creaMascheraFiltri(form, filtriObj, campiData, campiNum, campiLink, campiString) {
             for (let ii = 0; ii < filtriObj.length; ii++) {
                 log.debug({
                     title: "N Filtri:<br>campiData:<br>campiNum:<br>campiLink:",
@@ -230,6 +230,20 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
 
+
+                } else if (campiString.includes(filtriObj[ii].name)) {
+                    log.debug({
+                        title: "Filtro String:",
+                        details: filtriObj[ii].name
+                    });
+                    // Date Project:
+                    form.addField({
+                        id: 'custpage_' + filtriObj[ii].name,
+                        type: serverWidget.FieldType.TEXT,
+                        label: filtriObj[ii].name,
+                        container: 'custpage_filters'
+                    }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
+
                 }
 
             }
@@ -262,6 +276,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
             var campiNum = scriptObj.getParameter({ name: 'custscript_campi_numss' }).split(',');
+            var campiString = scriptObj.getParameter({ name: 'custscript_campi_string'}).split(',');
             // campiLink == > Deve essere passato in formato oggetto
             var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
@@ -328,14 +343,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 var fSS = [];
                 if (filtriObj.length > 0) {
                     for (let ifl = 0; ifl < filtriObj.length; ifl++) {
-                        if (filtriObj[ifl].ss === ssArr[iss].name){
+                        if (filtriObj[ifl].ss === ssArr[iss].name) {
                             log.debug({
-                                title: "filtriObj["+ifl+"].ss:<br>ssArr["+iss+"].name:",
-                                details: filtriObj[ifl].ss +"<br>" + ssArr[iss].name
+                                title: "filtriObj[" + ifl + "].ss:<br>ssArr[" + iss + "].name:",
+                                details: filtriObj[ifl].ss + "<br>" + ssArr[iss].name
                             });
                             fSS.push(filtriObj[ifl]);
                             log.debug({
-                                title: "fSS: " + iss+'<br>SS: '+ssArr[iss].name,
+                                title: "fSS: " + iss + '<br>SS: ' + ssArr[iss].name,
                                 details: fSS[iss]
                             });
                         }
@@ -345,17 +360,17 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         details: addFiltersNew(fSS)
                     });
                     resData.push(ssModule.ssResults(ssArr[iss].name, addFiltersNew(fSS)));
-                    
+
                     // Esporto la funzione che esegue le operazioni sui campi fuori dalla libreria, perchè può essere complicata a pieacere.
                     // Diversamente i filtri devono essere suddivisi sulle diverse SS.
                     // Per adesso la disattivo per vedere come si comporta solo con i filtri:
                     // resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
-/*
-                    log.debug({
-                        title: "resData[" + iss + ']',
-                        details: resData[iss]
-                    });
-*/
+                    /*
+                                        log.debug({
+                                            title: "resData[" + iss + ']',
+                                            details: resData[iss]
+                                        });
+                    */
                 } else {
                     resData.push(ssModule.ssResults(ssArr[iss].name, []));
                 }
@@ -437,7 +452,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // RICORDA: nell'array "campiLink" la chiave è il campo della SS al quale il link farà riferimento, 
             // mentre il valore è il recordType al quale si collega il campo
             var arrCampiLink = [];
-            var arrLinkFilters =[];
+            var arrLinkFilters = [];
             for (const key in campiLink) {
                 if (campiLink.hasOwnProperty(key)) {
                     urls[key] = url.resolveRecord({
@@ -460,7 +475,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             if (filtriObj.length > 0) {
                 log.debug({
                     title: "HO FILTRI",
-                    details: filters
+                    details: filtriObj
                 });
                 var data = [];
                 var renderedReport = [];
@@ -534,7 +549,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
 
 
-            creaMascheraFiltri(form, filtriObj, campiData, campiNum, arrLinkFilters); // Popolo la maschera con i filtri
+            creaMascheraFiltri(form, filtriObj, campiData, campiNum, arrLinkFilters, campiString); // Popolo la maschera con i filtri
             /*
                         form.getField({
                             id: 'custpage_details_totals'
