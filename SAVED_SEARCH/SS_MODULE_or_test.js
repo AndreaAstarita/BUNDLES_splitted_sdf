@@ -54,13 +54,17 @@ define(["N/search"], function (search) {
     log.debug("dynamicFilters", dynamicFilters);
     log.debug("dynamicFilters[0].isor", dynamicFilters[0].isor);
     if (dynamicFilters[0]) {
-      log.debug("ho dei filtri aggiuntivi");
-      itemSearchObj.filters = itemSearchObj.filters.concat(dynamicFilters);
+      for (var index = 0; index < dynamicFilters.length; index++) {
+        itemSearchObj.filters.push(dynamicFilters[index]);
+        log.debug("ho dei filtri aggiuntivi");
+      }
+      
+      // itemSearchObj.filters.push(dynamicFilters[0]);
     }
     log.debug("FIltri SS Completi", itemSearchObj.filters);
-    log.debug("FIltri SS Completi [4]", itemSearchObj.filters[4]);
-    itemSearchObj.filters[4].isor=true;
-    log.debug("FIltri SS Completi [4] after", itemSearchObj.filters[4]);
+    // log.debug("FIltri SS Completi [4]", itemSearchObj.filters[4]);
+    // itemSearchObj.filters[4].isor=true;
+    // log.debug("FIltri SS Completi [4] after", itemSearchObj.filters[4]);
     var arrItems = [];
 
     var searchResultCount = itemSearchObj.runPaged().count;
