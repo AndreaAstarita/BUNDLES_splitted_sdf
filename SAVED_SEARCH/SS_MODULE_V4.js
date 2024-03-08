@@ -47,11 +47,11 @@ define(["N/search"], function (search) {
     var itemSearchObj = search.load({
       id: SavedSearch,
     });
-
+    log.debug("FIltri SS Originali", itemSearchObj.filters);
     if (dynamicFilters[0]) {
       itemSearchObj.filters = itemSearchObj.filters.concat(dynamicFilters);
     }
-
+    log.debug("FIltri SS Completi", itemSearchObj.filters);
     var arrItems = [];
 
     var searchResultCount = itemSearchObj.runPaged().count;
@@ -137,4 +137,124 @@ var f1 = search.createFilter({
 
   var arrConFiltri = ssResults('customsearch_reso_gratuito', filtri);
   
+*/
+
+// LA COSTRUZIONE DEI FILTRI IN OR:
+/*
+
+// Carica la ricerca salvata
+  var mySavedSearch = search.load({
+    id: 'customsearch1319'
+  });
+
+  // Crea un'espressione di filtro che aggiunge condizioni in OR
+  var filterExpression = [["subsidiary","anyof","1"],"OR",["displayname","startswith","*PRE"]];
+
+  // Se la ricerca salvata ha già un'espressione di filtro, combinala con la nuova
+ 
+    mySavedSearch.filterExpression = filterExpression;
+
+  // Esegue la ricerca con i filtri aggiornati
+  var searchResult = mySavedSearch.run().getRange({
+    start: 0,
+    end: 1000
+  });
+
+
+// IL PROBLEMA STA NELL'AGGIUNGERE QUESTI FILTRI AI FILTRI GIà PRESENTI NELLA SS ORIGINALE
+// Test 1:
+
+var f2 = {
+      name: "subsidiary",
+      operator: "anyof",
+      values: [
+         "1"
+      ],
+      formula: null,
+      summarytype: null,
+      isor: false,
+      isnot: false,
+      leftparens: 0,
+      rightparens: 1
+   }
+
+var f1 = {
+      name: "trandate",
+      operator: "within",
+      values: [
+         "06/02/2024",
+         "14/02/2024"
+      ],
+      formula: null,
+      summarytype: null,
+      isor: true,
+      isnot: false,
+      leftparens: 1,
+      rightparens: 0
+   }
+var f12 = [f1,f2]
+
+var x = ssResults('customsearchxxns_coe_max_due_dates', f12)
+
+
+// filtri completi:
+[
+   {
+      name: "type",
+      operator: "anyof",
+      values: [
+         "CustInvc"
+      ],
+      isor: false,
+      isnot: false,
+      leftparens: 0,
+      rightparens: 0
+   },
+   {
+      name: "mainline",
+      operator: "is",
+      values: [
+         "T"
+      ],
+      isor: false,
+      isnot: false,
+      leftparens: 0,
+      rightparens: 0
+   },
+   {
+      name: "taxline",
+      operator: "is",
+      values: [
+         "F"
+      ],
+      isor: false,
+      isnot: false,
+      leftparens: 0,
+      rightparens: 0
+   },
+   {
+      name: "subsidiary",
+      operator: "anyof",
+      values: [
+         "1"
+      ],
+      isor: true,
+      isnot: false,
+      leftparens: 1,
+      rightparens: 0
+   },
+   {
+      name: "datecreated",
+      operator: "after",
+      values: [
+         "01/01/2024 10:59 pm"
+      ],
+      isor: false,
+      isnot: false,
+      leftparens: 0,
+      rightparens: 1
+   }
+]
+
+
 */
