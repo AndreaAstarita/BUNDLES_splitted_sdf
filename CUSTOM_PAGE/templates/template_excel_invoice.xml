@@ -15,6 +15,9 @@
     <Style ss:ID="s64">
         <NumberFormat ss:Format="Fixed"/>
     </Style>
+    <Style ss:ID="s65">
+        <NumberFormat ss:Format="#,##0.00"/>
+    </Style>
     </Styles>
     <Worksheet ss:Name="Sheet1">
     <!-- Tabella risultante quando genero il report : sembra che manchi una colonna, ma non sono sicuro-->
@@ -45,7 +48,7 @@
                             <% }else if(!numFields.includes(data.values[i][j].name)){%>
                                 <Cell><Data ss:Type="String"><%=data.values[i][j].value%></Data></Cell>
                             <%}else{%>
-                                <Cell ss:StyleID="s64"><Data ss:Type="Number"><%=getExcelCurrency(data.values[i][j].value)%></Data></Cell>
+                                <Cell ss:StyleID="s65"><Data ss:Type="Number"><%=getExcelCurrency(data.values[i][j].value)%></Data></Cell>
                         <%}} %>
                     </Row>
             <% } %>
