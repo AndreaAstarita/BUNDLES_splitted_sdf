@@ -1058,19 +1058,19 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                             fieldObjLines = getFieldTypes(fieldNamesSublist, REC, fieldObjLines, 'linea', key);
                             var arrLines = [];
                             var linePre = '';
+                            log.debug('searchLinesID:', 'searchLinesID(' + recordType + ', ' + Int_ID + ', ' + recordTypeLineID + ')');
+                            var linesID = searchLinesID(recordType, Int_ID, recordTypeLineID);
+                            log.debug({
+                                title: 'linesID',
+                                details: linesID
+                            });
                             // CICLO SULLE LINEE:
                             lines.forEach(function (item) {
                                 // ULTERIORE SUDDIVIDIONE DELLA PROCEDURA IN BASE AL FATTO CHE LA LINEA VENGA CREATA OPPURE AGGIORNATA:
-                                log.debug('searchLinesID:', 'searchLinesID(' + recordType + ', ' + Int_ID + ', ' + recordTypeLineID + ')');
-                                var linesID = searchLinesID(recordType, Int_ID, recordTypeLineID);
-                                log.debug({
-                                    title: 'linesID',
-                                    details: linesID
-                                });
 
                                 // SOLO SE IL CAMPO DI RIFERIMENTO è LINEID
                                 // Devo scalare il valore delle lines, perchè ogni volta che ne rimuovo una le altre cambiano indice
-                                if(recordTypeLineID === 'line'){
+                                /*if (recordTypeLineID === 'line') {
                                     if(linePre !=='' && linePre < parseInt(item[recordTypeLineID])){
                                         item[recordTypeLineID] = parseInt(item[recordTypeLineID])-1;
                                         item[recordTypeLineID] =  item[recordTypeLineID].toLocaleString()
@@ -1079,15 +1079,20 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                                             details: item[recordTypeLineID]
                                         });
                                         linePre = parseInt(item[recordTypeLineID])-1; // Riassegno linePre
-                                    }else{
-                                        linePre = parseInt(item[recordTypeLineID]); // Riassegno linePre
-                                    }
-                                }
+                                    } else {
+                                    linePre = parseInt(item[recordTypeLineID]); // Riassegno linePre
+                                   }
+                                }*/
                                 // ---------------------------------------------------- //
-
+                                
                                 // Se la linea è NUOVA (creazione): quindi l'elemento cercato NON è presente nell'array
                                 var nLine = linesID.indexOf(item[recordTypeLineID]);
                                 log.debug('item[recordTypeLineID]: ' + item[recordTypeLineID] + '<br>indice linea corrispondente: ' + nLine);
+                                // Sottraggo 1 all'indice della linea perchè devo considerare quella che ho appena cancellato
+                                if(linePre !=='' && linePre < parseInt(nLine)){
+                                    nLine--;
+                                }
+                                // Riparto normalmente a fare il check sulle linee
                                 if (nLine == -1) {
                                     log.debug('LA LINEA CERCATA NON ESISTE');
                                     return {
@@ -1099,15 +1104,15 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
                                 } else {
                                     var removedLine = REC.removeLine({
                                         sublistId: key,
-                                        line: nLine,
+                                        line: nLine, // Uso l'indice della linea e non il lineID per cancellare la linea. Di conseguenza è questo che va aggiornato, a prescindere dal campo che devo usare come chiave per la linea
                                     });
                                     log.debug('Linea ' + nLine + ' eliminata.<br>' + removedLine);
-                                    if(linePre !=='' && linePre < parseInt(item[recordTypeLineID])){
-                                        arrLines.push(parseInt(item[recordTypeLineID])-1);
-                                    }else{
-                                        arrLines.push(parseInt(item[recordTypeLineID]));
-                                    }
-                                    
+                                    /* if(linePre !=='' && linePre < parseInt(item[recordTypeLineID])){
+                                         arrLines.push(parseInt(item[recordTypeLineID])-1);
+                                     }else{*/
+                                    arrLines.push(parseInt(item[recordTypeLineID]));
+                                    // }
+                                    linePre = nLine;
                                 }
 
                             });
