@@ -279,6 +279,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var campiString = scriptObj.getParameter({ name: 'custscript_campi_string'}).split(',');
             // campiLink == > Deve essere passato in formato oggetto
             var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
+            var campiListNoLink = scriptObj.getParameter({ name: 'custscript_campi_list_nolinkss' }).split(',');
+            
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
             var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_oggetto_filtro' }));
@@ -493,7 +495,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         var dataType = {
                             campiData: campiData,
                             campiNum: campiNum,
-                            campiLink: arrCampiLink
+                            campiLink: arrCampiLink,
+                            campiListNoLink: campiListNoLink
                         };
                         // Aggiungo i pezzi di data
                         data.push(

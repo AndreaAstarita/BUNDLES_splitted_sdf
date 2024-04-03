@@ -212,7 +212,7 @@
     <table id="data.values-table" class="blueTable" style="table-layout: auto; width: 100%;">
         <thead>
             <tr>
-                <th><input type="checkbox" id="headerCheckbox" class="rowCheckboxH">Seleziona Invoice</th>
+               <!-- <th><input type="checkbox" id="headerCheckbox" class="rowCheckboxH">Seleziona Invoice</th> -->
                 <!-- 
                                     <th>Location</th>
                                     <th>Subsidiary</th>
@@ -250,11 +250,12 @@
             <%for(var i=0; i < data.values.length; i++ ){ %>
                 <tr>
                     <!-- Aggiungo il campo flag alla Form -->
-                    <td><input type="checkbox" id="rowCheckbox<%=i%>" class="rowCheckbox"></td>
+                    <!-- <td><input type="checkbox" id="rowCheckbox<%=i%>" class="rowCheckbox"></td> -->
                     <%for(var j=0; j < (data.values[i].length); j++ ){ 
                         // const selectFields=["subsidiary"];
                         var linkFields = data.dataType.campiLink;
                         var numFields = data.dataType.campiNum;
+                        var listFields = data.dataType.campiListNoLink;
                         if(linkFields.includes(data.values[i][j].label)){
                             var hc = "";
                             // DEFINISCO LA CLASSE PER LE COLONNE NASCOSTE: nel mio caso, solo l'id della Invoice
@@ -267,16 +268,18 @@
                             }
                             */
                             %>
-                            <td class="<%=hc %>" id="<%=data.values[i][j].name+"_"+i%>">
-                                <a id="<%="href_"+data.values[i][j].name+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
+                            <td class="<%=hc %>" id="<%=data.values[i][j].label+"_"+i%>">
+                                <a id="<%="href_"+data.values[i][j].label+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
                                     target="_transaction"><%=data.values[i][j].value[0].text%></a>
                             </td>
                         <%} else if(numFields.includes(data.values[i][j].label)){%>
-                            <td id="<%=data.values[i][j].name+"_"+i%>">
+                            <td id="<%=data.values[i][j].label+"_"+i%>">
                                 <%=format.format({type:format.Type.CURRENCY,value:Number(data.values[i][j].value)})%>
                             </td>
+                        <%} else if(listFields.includes(data.values[i][j].label)){%>
+                            <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value[0].text%></td>
                         <% }else{%>
-                            <td id="<%=data.values[i][j].name+"_"+i%>"><%=data.values[i][j].value%></td>
+                            <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value%></td>
                         <%}} %>
                 </tr>
                 <% } %>
