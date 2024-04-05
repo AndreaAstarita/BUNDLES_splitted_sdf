@@ -43,9 +43,12 @@
                             // const selectFields=["subsidiary"];
                             var linkFields = data.dataType.campiLink;
                             var numFields = data.dataType.campiNum;
-                            if(linkFields.includes(data.values[i][j].name)){%>
-                                <Cell><Data ss:Type="String"><%=data.values[i][j].value[0].text%></Data></Cell>
-                            <% }else if(!numFields.includes(data.values[i][j].name)){%>
+                            var listFields = data.dataType.campiListNoLink;
+                            if(linkFields.includes(data.values[i][j].label) || listFields.includes(data.values[i][j].label)){%>
+                                <Cell><% if(data.values[i][j].value.length > 0){%>
+                                    <Data ss:Type="String"><%=data.values[i][j].value[0].text%></Data>
+                                <%}%> </Cell>
+                            <% }else if(!numFields.includes(data.values[i][j].label)){%>
                                 <Cell><Data ss:Type="String"><%=data.values[i][j].value%></Data></Cell>
                             <%}else{%>
                                 <Cell ss:StyleID="s65"><Data ss:Type="Number"><%=getExcelCurrency(data.values[i][j].value)%></Data></Cell>
