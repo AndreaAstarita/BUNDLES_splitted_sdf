@@ -208,7 +208,11 @@
             display: none;
         }
     </style>
-
+    <table align="right">
+        <tr>
+            <td align="right">Totale Record: <%=data.values.length%></td>
+        </tr>
+    </table>
     <table id="data.values-table" class="blueTable" style="table-layout: auto; width: 100%;">
         <thead>
             <tr>
@@ -276,9 +280,13 @@
                             <td id="<%=data.values[i][j].label+"_"+i%>">
                                 <%=format.format({type:format.Type.CURRENCY,value:Number(data.values[i][j].value)})%>
                             </td>
-                        <%} else if(listFields.includes(data.values[i][j].label)){%>
-                            <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value[0].text%></td>
-                        <% }else{%>
+                        <%} else if(listFields.includes(data.values[i][j].label)){
+                            if((data.values[i][j].value).length > 0 ) {%>
+                                <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value[0].text%></td>
+                            <%}else{%>
+                                <td id="<%=data.values[i][j].label+"_"+i%>"></td>
+                            <%}%>
+                        <%} else{%>
                             <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value%></td>
                         <%}} %>
                 </tr>
@@ -288,9 +296,8 @@
     <!-- Commento i totali ma lascio la possibilita di reinserirli -->
     <!--
                 <td align="right">
-                    
-                    <% var totCosti=0; var totRicavi=0; var totMargini=0; for(var i=0; i < data.values.length; i++ ){ for(var
-                        j=0; j < (data.values[i].length); j++ ){ if(data.values[i][j].name==='costiTot' ){ totCosti
+                    <% var totCosti=0; var totRicavi=0; var totMargini=0; for(var i=0; i < data.values.length; i++ ){ 
+                        for(var j=0; j < (data.values[i].length); j++ ){ if(data.values[i][j].name==='costiTot' ){ totCosti
                         +=parseFloat(data.values[i][j].value); } if(data.values[i][j].name==='ricaviTot' ){ totRicavi
                         +=parseFloat(data.values[i][j].value); } if(data.values[i][j].name==='margine' ){ totMargini
                         +=parseFloat(data.values[i][j].value); } } } totCosti=totCosti.toFixed(2);
