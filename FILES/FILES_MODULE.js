@@ -27,3 +27,23 @@ define([], function () {
     creaCSV:creaCSV
   };
 });
+
+
+/*
+
+ESEMPIO DI DATI DI INPUT:
+const testata = ["Nome", "Cognome", "Età"];
+const dati = [
+  [
+    { label: "Nome", value: "Mario" },
+    { label: "Cognome", value: "Rossi" },
+    { label: "Età", value: "30" }
+  ],
+  [
+    { label: "Nome", value: "Anna" },
+    { label: "Età", value: "25" }
+  ]
+];
+const separatore = ";"; // Puoi impostare il separatore desiderato, come ad esempio ";"
+
+*/
