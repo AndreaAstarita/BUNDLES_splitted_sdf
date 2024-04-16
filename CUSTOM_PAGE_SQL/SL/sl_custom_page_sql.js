@@ -276,7 +276,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var sqlQuery = JSON.parse(scriptObj.getParameter({ name: 'custscript_sql_query' }));
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
-            var campiNum = scriptObj.getParameter({ name: 'custscript_campi_numss' }).split(',');
+            var campiNum = scriptObj.getParameter({ name: 'custscript_campi_num_sql' }).split(',');
             var campiString = scriptObj.getParameter({ name: 'custscript_campi_string'}).split(',');
             // campiLink == > Deve essere passato in formato oggetto
             var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
