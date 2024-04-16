@@ -1,0 +1,353 @@
+{
+    "columns": null,
+    "types": [
+        "INTEGER",
+        "STRING",
+        "STRING",
+        "INTEGER",
+        "STRING",
+        "STRING"
+    ],
+    "results": [
+        {
+            "values": [
+                68444,
+                "SO-2023-GIHS- 000004",
+                "Sales Order : Pending Billing",
+                360317,
+                "INV-2023GIHS0000429",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                68449,
+                "SO-2023-GIHS- 000005",
+                "Sales Order : Pending Billing",
+                360316,
+                "INV-2023GIHS0000428",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                68451,
+                "SO-2023-GIHS- 000006",
+                "Sales Order : Pending Billing",
+                360318,
+                "INV-2023GIHS0000430",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                68451,
+                "SO-2023-GIHS- 000006",
+                "Sales Order : Pending Billing",
+                365358,
+                "INV-2023GIHS0000444",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                120957,
+                "SO-2023-GIHS- 000015",
+                "Sales Order : Pending Billing",
+                378637,
+                "INV-2023GIHS0000489",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                308724,
+                "SO-2023-GIHS- 000084",
+                "Sales Order : Pending Billing",
+                370621,
+                "INV-2023GIHS0000450",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                367400,
+                "SO-2023-GIHS- 000133",
+                "Sales Order : Pending Billing",
+                373759,
+                "INV-2023GIHS0000458",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                61094,
+                "SO-2023-GIHS- 000001",
+                "Sales Order : Billed",
+                61208,
+                "INV-2023GIHS0000204",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                142873,
+                "SO-2023-GIHS- 000016",
+                "Sales Order : Billed",
+                146947,
+                "INV-2023GIHS0000240",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                146727,
+                "SO-2023-GIHS- 000019",
+                "Sales Order : Billed",
+                147152,
+                "INV-2023GIHS0000241",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                158474,
+                "SO-2023-GIHS- 000025",
+                "Sales Order : Billed",
+                165606,
+                "INV-2023GIHS0000248",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                164843,
+                "SO-2023-GIHS- 000030",
+                "Sales Order : Billed",
+                167232,
+                "INV-2023GIHS0000257",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                169771,
+                "SO-2023-GIHS- 000031",
+                "Sales Order : Billed",
+                169879,
+                "INV-2023GIHS0000259",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                206940,
+                "SO-2023-GIHS- 000042",
+                "Sales Order : Billed",
+                387184,
+                "INV-2023GIHS0000519",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                224277,
+                "SO-2023-GIHS- 000050",
+                "Sales Order : Billed",
+                233837,
+                "INV-2023GIHS0000288",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                224379,
+                "SO-2023-GIHS- 000051",
+                "Sales Order : Billed",
+                236376,
+                "INV-2023GIHS0000290",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                224382,
+                "SO-2023-GIHS- 000053",
+                "Sales Order : Billed",
+                236379,
+                "INV-2023GIHS0000293",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                224384,
+                "SO-2023-GIHS- 000054",
+                "Sales Order : Billed",
+                236377,
+                "INV-2023GIHS0000291",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                224386,
+                "SO-2023-GIHS- 000055",
+                "Sales Order : Billed",
+                236378,
+                "INV-2023GIHS0000292",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                236272,
+                "SO-2023-GIHS- 000058",
+                "Sales Order : Billed",
+                236380,
+                "INV-2023GIHS0000294",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                236273,
+                "SO-2023-GIHS- 000059",
+                "Sales Order : Billed",
+                236381,
+                "INV-2023GIHS0000295",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                236490,
+                "SO-2023-GIHS- 000060",
+                "Sales Order : Billed",
+                251263,
+                "INV-2023GIHS0000306",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                236592,
+                "SO-2023-GIHS- 000061",
+                "Sales Order : Billed",
+                251264,
+                "INV-2023GIHS0000307",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256006,
+                "SO-2023-GIHS- 000064",
+                "Sales Order : Billed",
+                258534,
+                "INV-2023GIHS0000317",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256007,
+                "SO-2023-GIHS- 000065",
+                "Sales Order : Billed",
+                258535,
+                "INV-2023GIHS0000318",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256208,
+                "SO-2023-GIHS- 000066",
+                "Sales Order : Billed",
+                258536,
+                "INV-2023GIHS0000319",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256209,
+                "SO-2023-GIHS- 000067",
+                "Sales Order : Billed",
+                258537,
+                "INV-2023GIHS0000320",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256210,
+                "SO-2023-GIHS- 000068",
+                "Sales Order : Billed",
+                258538,
+                "INV-2023GIHS0000321",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                256312,
+                "SO-2023-GIHS- 000069",
+                "Sales Order : Billed",
+                258540,
+                "INV-2023GIHS0000323",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                263877,
+                "SO-2023-GIHS- 000071",
+                "Sales Order : Billed",
+                365334,
+                "INV-2023GIHS0000441",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                275918,
+                "SO-2023-GIHS- 000074",
+                "Sales Order : Billed",
+                385960,
+                "INV-2023GIHS0000515",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                293426,
+                "SO-2023-GIHS- 000079",
+                "Sales Order : Billed",
+                330457,
+                "INV-2023GIHS0000357",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                296519,
+                "SO-2023-GIHS- 000082",
+                "Sales Order : Billed",
+                298890,
+                "INV-2023GIHS0000351",
+                "Invoice : Open"
+            ]
+        },
+        {
+            "values": [
+                308928,
+                "SO-2023-GIHS- 000085",
+                "Sales Order : Billed",
+                333743,
+                "INV-2023GIHS0000371",
+                "Invoice : Open"
+            ]
+        }
+    ]
+}

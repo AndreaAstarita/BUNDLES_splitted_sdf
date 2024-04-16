@@ -2,11 +2,11 @@
  * @NApiVersion 2.1
  * @NScriptType Suitelet
  */
-define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/url', 'N/file', 'N/https', 'N/translation', 'N/format', 'N/runtime', './../../SAVED_SEARCH/SS_MODULE_V4', './../LIB/underscore_ns'],
+define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/url', 'N/file', 'N/https', 'N/translation', 'N/format', 'N/runtime', './../../SAVED_SEARCH/SS_MODULE_V4', './../LIB/underscore_ns', 'N/query'],
     /**
      * @param {log} log
      */
-    (log, serverWidget, encode, search, redirect, url, file, https, translation, format, runtime, ssModule, _) => {
+    (log, serverWidget, encode, search, redirect, url, file, https, translation, format, runtime, ssModule, _, query) => {
         /**
          * Defines the Suitelet script trigger point.
          * @param {Object} scriptContext
@@ -273,36 +273,42 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // var ssMain = scriptObj.getParameter({ name: 'custscript_ss_rif1' });
             // var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
             var ssArr = JSON.parse(scriptObj.getParameter({ name: 'custscript_ss_rif1' }));
-            var sqlQuery = JSON.parse(scriptObj.getParameter({ name: 'custscript_sql_query' }));
+            var sqlQuery = scriptObj.getParameter({ name: 'custscript_sql_query' });
             // PArametri da trasformare in Array:
-            var campiData = scriptObj.getParameter({ name: 'custscript_campi_datass' }).split(',');
+            var campiData = scriptObj.getParameter({ name: 'custscript_campi_data_sql' }).split(',');
             var campiNum = scriptObj.getParameter({ name: 'custscript_campi_num_sql' }).split(',');
-            var campiString = scriptObj.getParameter({ name: 'custscript_campi_string'}).split(',');
+            var campiString = scriptObj.getParameter({ name: 'custscript_campi_string_sql' }).split(',');
             // campiLink == > Deve essere passato in formato oggetto
-            var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
-            var campiListNoLink = scriptObj.getParameter({ name: 'custscript_campi_list_nolinkss' }).split(',');
-            
+            var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_link_sql' }));
+            var campiListNoLink = scriptObj.getParameter({ name: 'custscript_campi_list_sql' }).split(',');
+
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
             var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_oggetto_filtro' }));
             var pageTitle = scriptObj.getParameter({ name: 'custscript_pageTitle' });
-            var csAssociato = scriptObj.getParameter({ name: 'custscript_clientScript' });
-            var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtmltest' });
+            var csAssociato = scriptObj.getParameter({ name: 'custscript_client_script' });
+            var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtml' });
             var templateExcel = scriptObj.getParameter({ name: 'custscript_templateExcel' });
 
 
-            log.debug('PARAMETRI DEPLOYMENT:<br>ssMain<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
-                '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
+            //log.debug('PARAMETRI DEPLOYMENT:<br>ssMain<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
+            //    '<br>' + campiData + '<br>' + campiNum + '<br>' + campiLink + '<br>' + nomeExcel);
             // log.debug('campiLink:', JSON.parse(campiLink));
             var params = scriptContext.request.parameters;
             log.debug('params GET:', params);
-            log.debug('Oggetto filtro:', filtriObj);
-            log.debug('Oggetto filtro[0]:', filtriObj[0]);
-            log.debug('Oggetto SS:', ssArr);
+            //log.debug('Oggetto filtro:', filtriObj);
+            //log.debug('Oggetto filtro[0]:', filtriObj[0]);
+            //log.debug('Oggetto SS:', ssArr);
 
-            // if (scriptContext.request.method === 'GET') {
-            // log.debug('GET', "sono nel get");
-            // Richiamo i parametri passati
+            var results = query.runSuiteQL({
+                query: sqlQuery
+            });
+            // Per usare una query bisogna usare la funzione iterator()
+            results.iterator().each(function (row) {
+                log.debug('Conteggio: ' + row.value.getValue(0));
+                return true;
+            });
+            log.debug('results:', results);
 
             // Creo gli oggetti filtri dai parametri passati:
             const filtriPagina = {};
