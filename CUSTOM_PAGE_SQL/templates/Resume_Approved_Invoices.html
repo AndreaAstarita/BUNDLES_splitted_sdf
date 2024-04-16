@@ -1,0 +1,191 @@
+<pdf>
+
+    <head>
+        <style>
+            * {
+                font-family: sans-serif;
+            }
+
+            .headertbl {
+                font-weight: bold;
+                background-color: rgb(211, 211, 211);
+                text-align: center;
+            }
+
+            .bodyTbl {
+                border-collapse: collapse;
+                border-spacing: 0;
+                width: 100%;
+                table-layout: fixed
+            }
+
+            .bodyTbl span {
+                white-space: normal;
+            }
+
+            table.blueTable {
+                border: 1px solid #061621;
+                background-color: #EEEEEE;
+                width: 100%;
+                text-align: left;
+                border-collapse: collapse;
+            }
+
+            table.blueTable td,
+            table.blueTable th {
+                border: 1px solid #424242;
+                padding: 3px 2px;
+            }
+
+            table.blueTable tbody td {
+                font-size: 13px;
+            }
+
+            table.blueTable tr:nth-child(even) {
+                background: #D0E4F5;
+            }
+
+            table.blueTable thead {
+                background: #1C6EA4;
+                background: -moz-linear-gradient(top, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+                background: -webkit-linear-gradient(top, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+                background: linear-gradient(to bottom, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+                border-bottom: 2px solid #444444;
+            }
+
+            table.blueTable thead th {
+                font-size: 15px;
+                font-weight: bold;
+                color: #FFFFFF;
+                text-align: left;
+                border-left: 2px solid #D0E4F5;
+            }
+
+            table.blueTable thead th:first-child {
+                border-left: none;
+            }
+
+            table.blueTable tfoot {
+                font-size: 14px;
+                font-weight: bold;
+                color: #FFFFFF;
+                background: #D0E4F5;
+                background: -moz-linear-gradient(top, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+                background: -webkit-linear-gradient(top, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+                background: linear-gradient(to bottom, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+                border-top: 2px solid #444444;
+            }
+
+            table.blueTable tfoot td {
+                font-size: 14px;
+            }
+
+            table.blueTable tfoot .links {
+                text-align: right;
+            }
+
+            table.blueTable tfoot .links a {
+                display: inline-block;
+                background: #1C6EA4;
+                color: #FFFFFF;
+                padding: 2px 8px;
+                border-radius: 5px;
+            }
+        </style>
+    </head>
+
+    <body size="A4-LANDSCAPE">
+        <p>Somma Importi Fatture</p>
+        <table class="blueTable" style="width:90%;">
+            <tr>
+                <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;"
+                    class="headertbl">
+                    N Fatture
+                </td>
+                <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;"
+                    class="headertbl">
+                    Data Approvazione
+                </td>
+                <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;"
+                    class="headertbl">
+                    Importo Totale
+                </td>
+                <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;"
+                    class="headertbl">
+                    Tasse Totali
+                </td>
+                <td style="border-top:1px solid black;border-left:1px solid black;border-bottom:1px solid black;"
+                    class="headertbl">
+                    Importo Totale Netto
+                </td>
+            </tr>
+            <tr>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                    ${testata.nInvoices}
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                    <span>${testata.date}</span>
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                    <span>${testata.totImport}</span>
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                    <span>${testata.totaleTax}</span>
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                    <span>${testata.totaleAmountNet}</span>
+                </td>
+            </tr>
+        </table>
+        <br /><br /><br />
+        <p>Dettagli Importi Fatture</p>
+        <!-- Inizio dettagli fatture -->
+        <table class="blueTable" style="width:90%;">
+            <tr>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="15%" class="headertbl">
+                    ID Interno
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="15%" class="headertbl">
+                    Document Number (pre-approvazione)
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="30%" class="headertbl">
+                    Customer
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="10%" class="headertbl">
+                    Importo (totale transazione)
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="10%" class="headertbl">
+                    Tasse (totale transazione)
+                </td>
+                <td style="border-left:1px solid black;border-bottom:1px solid black;" width="10%" class="headertbl">
+                    Importo Netto (totale transazione)
+                </td>
+            </tr>
+            <!-- start items -->
+            <#list record.items as item>
+                <#if item_index==0></#if>
+                <tr>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                        ${item.id}
+                    </td>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                        ${item.docNum}
+                    </td>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;">
+                        <span>${item.customer}</span>
+                    </td>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                        ${item.amount}
+                    </td>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                        ${item.tax}
+                    </td>
+                    <td style="border-left:1px solid black;border-bottom:1px solid black;" align="right">
+                        ${item.amountNet}
+                    </td>
+                </tr>
+            </#list>
+            <!-- end items -->
+        </table>
+    </body>
+</pdf>
