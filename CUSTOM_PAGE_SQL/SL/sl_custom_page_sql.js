@@ -274,6 +274,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // var ss2 = scriptObj.getParameter({ name: 'custscript_ss_rif2' });
             var ssArr = JSON.parse(scriptObj.getParameter({ name: 'custscript_ss_rif1' }));
             var sqlQuery = scriptObj.getParameter({ name: 'custscript_sql_query' });
+            var sqlQuery2 = scriptObj.getParameter({ name: 'custscript_sql_query2' });
+            var sqlQuery3 = scriptObj.getParameter({ name: 'custscript_sql_query3' });
+            var arrQuery = [sqlQuery, sqlQuery2, sqlQuery3];
+            var subTab = scriptObj.getParameter({ name: 'custscript_subtab' });
+
+
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_data_sql' }).split(',');
             var campiNum = scriptObj.getParameter({ name: 'custscript_campi_num_sql' }).split(',');
@@ -296,19 +302,20 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             // log.debug('campiLink:', JSON.parse(campiLink));
             var params = scriptContext.request.parameters;
             log.debug('params GET:', params);
-            //log.debug('Oggetto filtro:', filtriObj);
-            //log.debug('Oggetto filtro[0]:', filtriObj[0]);
-            //log.debug('Oggetto SS:', ssArr);
+            log.debug('Oggetto Script:', scriptObj);
 
-            var results = query.runSuiteQL({
-                query: sqlQuery
-            });
-            // Per usare una query bisogna usare la funzione iterator()
-            results.iterator().each(function (row) {
-                log.debug('Conteggio: ' + row.value.getValue(0));
-                return true;
-            });
-            log.debug('results:', results);
+            for (let index = 0; index < arrQuery.length; index++) {
+                const element = arrQuery[index];
+                if (element) {
+                    // Estrai la chiave e il valore
+                    var results = query.runSuiteQL({
+                        query: element
+                    });
+                    log.debug('results:'+index, results);
+                }
+            }
+
+
 
             // Creo gli oggetti filtri dai parametri passati:
             const filtriPagina = {};
@@ -327,92 +334,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             log.debug('filtriPagina:', filtriPagina);
 
 
+
             // Eccezione: un parametro che non sia un filtro: devo considerare anche questa possibilità
             var tipoReport = params.custpage_details_totals;
-
-            //var filters = addFilters(subsidiary, date, location);
-            // var filters = addFiltersNew(filtriObj);
-            // log.debug("I filtri che ho impostato:", filters);
-            /*
-            if (filters.length > 0) {
-                res = ssModule.ssResults(ssDatiFido, filters);
-                log.debug({
-                    title: "Ho dei filtri"
-                });
-            } else {
-                res = ssModule.ssResults(ssDatiFido, []);
-                log.debug({
-                    title: "non ho filtri"
-                });
-            }
-            */
-            // params["filters"] = filters;
-            var resData = [];
-            for (var iss = 0; iss < ssArr.length; iss++) {
-                var fSS = [];
-                if (filtriObj.length > 0) {
-                    for (let ifl = 0; ifl < filtriObj.length; ifl++) {
-                        if (filtriObj[ifl].ss === ssArr[iss].name) {
-                            log.debug({
-                                title: "filtriObj[" + ifl + "].ss:<br>ssArr[" + iss + "].name:",
-                                details: filtriObj[ifl].ss + "<br>" + ssArr[iss].name
-                            });
-                            fSS.push(filtriObj[ifl]);
-                            log.debug({
-                                title: "fSS: " + iss + '<br>SS: ' + ssArr[iss].name,
-                                details: fSS[iss]
-                            });
-                        }
-                    } // End Loop sui filtri;
-                    log.debug({
-                        title: "addFiltersNew(fSS):",
-                        details: addFiltersNew(fSS)
-                    });
-                    resData.push(ssModule.ssResults(ssArr[iss].name, addFiltersNew(fSS)));
-
-                    // Esporto la funzione che esegue le operazioni sui campi fuori dalla libreria, perchè può essere complicata a pieacere.
-                    // Diversamente i filtri devono essere suddivisi sulle diverse SS.
-                    // Per adesso la disattivo per vedere come si comporta solo con i filtri:
-                    // resData.push(getOperationsToData(filters, params['custpage_asof_generate_excel'], ssArr[iss].name));
-                    /*
-                                        log.debug({
-                                            title: "resData[" + iss + ']',
-                                            details: resData[iss]
-                                        });
-                    */
-                } else {
-                    resData.push(ssModule.ssResults(ssArr[iss].name, []));
-                }
-            } // End Loop sulle search
-
-
-
-            // Devo rimuovere alcuni elementi dell'array in base a ciò che voglio rappresentato nel report
-            // myArray.splice(1, n); // Elimino n elementi a partire dall'indice indicato
-            /* Per ora elimino le rappresentazioni con le somme. Ma NON CANCELLARE QUESTA PARTE!!!!!
-            for (i = 0; i < resData2.length; i++) {
-                for (j = 0; j < resData2[i].length; j++) {
-                    if (tipoReport === 'totale') {
-                        if (resData2[i][j].label === 'Importo Ordinato') {
-                            var scarti = resData2[i].splice(j, 8);
-                        }
-                    } else if (tipoReport === 'dettaglio') {
-                        if (resData2[i][j].label === 'Ricavi Totali') {
-                            var scarti = resData2[i].splice(j, 2);
-                        }
-                    }
-                }
-            }
-            log.debug({
-                title: "Scarti:",
-                details: scarti
-            });
-            
-            log.debug({
-                title: "resData2 - scremato",
-                details: resData2
-            });
-            */
 
             var form = serverWidget.createForm({
                 title: pageTitle
