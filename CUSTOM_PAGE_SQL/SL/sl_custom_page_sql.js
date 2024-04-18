@@ -114,6 +114,24 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             return filtri;
         }
 
+        function addWhereConditions(fObj) {
+            var filtri = [];
+            for (let index = 0; index < fObj.length; index++) {
+                var fEl = fObj[index];
+                if (fEl.values) {
+                    filtri.push(
+                        search.createFilter({
+                            name: fEl.name,
+                            operator: fEl.operator,
+                            values: fEl.values
+                        })
+                    );
+                }
+
+            } // End loop filtri
+            return filtri;
+        }
+
         // Campi calcolati e SS: (eventuali campi calcolati da aggiungere alla form) 
         function getOperationsToData(f, excel_flag, ssMain) {
             if (f.length > 0) {
@@ -277,7 +295,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var sqlQuery2 = scriptObj.getParameter({ name: 'custscript_sql_query2' });
             var sqlQuery3 = scriptObj.getParameter({ name: 'custscript_sql_query3' });
             var arrQuery = [sqlQuery, sqlQuery2, sqlQuery3];
-            var subTab = scriptObj.getParameter({ name: 'custscript_subtab' });
+            var subTab = scriptObj.getParameter({ name: 'custscript_subtab' }).split(',');
 
 
             // PArametri da trasformare in Array:
@@ -290,7 +308,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
-            var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_oggetto_filtro' }));
+            var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_filtri_sql' }));
             var pageTitle = scriptObj.getParameter({ name: 'custscript_pageTitle' });
             var csAssociato = scriptObj.getParameter({ name: 'custscript_client_script' });
             var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtml' });
@@ -303,7 +321,17 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var params = scriptContext.request.parameters;
             log.debug('params GET:', params);
             log.debug('Oggetto Script:', scriptObj);
+            log.debug('arrQuery:', arrQuery);
 
+            // Nel caso in cui abbia alcuni array vuoti:
+            // remove empty elements and the elements equal to "" by array arrQuery
+            arrQuery = arrQuery.filter(function (el) {
+                return (el != null && el != "");
+            });
+
+            log.debug('arrQuery no empty:', arrQuery);
+
+            // Questo pezzo andrà dopo i filtri:
             for (let index = 0; index < arrQuery.length; index++) {
                 const element = arrQuery[index];
                 if (element) {
@@ -314,8 +342,6 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     log.debug('results:'+index, results);
                 }
             }
-
-
 
             // Creo gli oggetti filtri dai parametri passati:
             const filtriPagina = {};
@@ -337,6 +363,37 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
             // Eccezione: un parametro che non sia un filtro: devo considerare anche questa possibilità
             var tipoReport = params.custpage_details_totals;
+            
+            // Modifico la funzione che assegna i risultatidella Search, in modo da adattarla a quella in SQL:
+            var resData = [];
+            // Ciclo su tutte le query invece che sulle SS:
+            for (var iss = 0; iss < arrQuery.length; iss++) {
+                var fSS = [];
+                if (filtriObj.length > 0) {
+                    for (let ifl = 0; ifl < filtriObj.length; ifl++) {
+                        if (filtriObj[ifl].n_query === iss) {
+                            log.debug({
+                                title: "filtriObj[" + ifl + "].n_query:<br>arrQuery[" + iss + "]:",
+                                details: filtriObj[ifl].n_query + "<br>" + arrQuery[iss]
+                            });
+                            fSS.push(filtriObj[ifl]);
+                            log.debug({
+                                title: "fSS: " + iss + '<br>query: ' + arrQuery[iss],
+                                details: fSS[iss]
+                            });
+                        }
+                    } // End Loop sui filtri;
+                    
+                    // log.debug({
+                    //     title: "addFiltersNew(fSS):",
+                    //     details: addFiltersNew(fSS)
+                    // });
+                    //resData.push(ssModule.ssResults(ssArr[iss].name, addFiltersNew(fSS)));
+
+                } else {
+                    //resData.push(ssModule.ssResults(ssArr[iss].name, []));
+                }
+            } // End Loop sulle search
 
             var form = serverWidget.createForm({
                 title: pageTitle
