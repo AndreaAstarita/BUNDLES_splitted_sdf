@@ -306,7 +306,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
             var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_filtri_sql' }));
-            var pageTitle = scriptObj.getParameter({ name: 'custscript_pageTitle' });
+            var pageTitle = scriptObj.getParameter({ name: 'custscript_pagetitle_sql' });
             var csAssociato = scriptObj.getParameter({ name: 'custscript_client_script' });
             var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtml' });
             var templateExcel = scriptObj.getParameter({ name: 'custscript_templateExcel' });
@@ -329,16 +329,16 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             log.debug('arrQuery no empty:', arrQuery);
 
             // Questo pezzo andrà dopo i filtri:
-            for (let index = 0; index < arrQuery.length; index++) {
-                const element = arrQuery[index];
-                if (element) {
-                    // Estrai la chiave e il valore
-                    var results = query.runSuiteQL({
-                        query: element
-                    });
-                    log.debug('results:'+index, results);
-                }
-            }
+            // for (let index = 0; index < arrQuery.length; index++) {
+            //     const element = arrQuery[index];
+            //     if (element) {
+            //         // Estrai la chiave e il valore
+            //         var results = query.runSuiteQL({
+            //             query: element
+            //         });
+            //         log.debug('results:'+index, results);
+            //     }
+            // }
 
             // Creo gli oggetti filtri dai parametri passati:
             const filtriPagina = {};
@@ -388,8 +388,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     var results = query.runSuiteQL({
                         query: queryF
                     });
-                    log.debug('results:'+index, results);
-                    
+                    log.debug('results:', results);
+                    log.debug('results Mapped:', results.asMappedResults());
                     resData.push(results);
 
                 } else {
@@ -477,7 +477,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 var data = [];
                 var renderedReport = [];
                 // CICLO SULLE DIVERSE SS:
-                for (var iss = 0; iss < ssArr.length; iss++) {
+                for (var iss = 0; iss < arrQuery.length; iss++) {
                     // Se ottengo dei dati dalla mia SS, allora creo il template
                     if (resData[iss][0]) {
                         log.debug({
