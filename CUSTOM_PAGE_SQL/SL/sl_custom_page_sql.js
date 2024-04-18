@@ -114,23 +114,19 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             return filtri;
         }
         // Creazione filtri sql, come condizioni WHERE:
-        function addWhereConditions(fObj) {
-            var filtri = [];
+        function addWhereConditions(fObj,query) {
+            var queryFiltered ='';
             for (let index = 0; index < fObj.length; index++) {
                 var fEl = fObj[index];
                 // Questa condizione è FONDAMENTALE: indica la presenza o meno di filtri.
                 if (fEl.values) {
-                    filtri.push(
-                        search.createFilter({
-                            name: fEl.name,
-                            operator: fEl.operator,
-                            values: fEl.values
-                        })
-                    );
+                    // Concateno i filtri alla query: Semplice concatenazione di stringhe
+                    queryFiltered = query + " " + fEl.filter + "'"+fEl.values+"'";
+                }else{
+                    queryFiltered = query;
                 }
-
             } // End loop filtri
-            return filtri;
+            return queryFiltered;
         }
 
         // Campi calcolati e SS: (eventuali campi calcolati da aggiungere alla form) 
@@ -384,18 +380,22 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             });
                         }
                     } // End Loop sui filtri;
-                    // Estrai la chiave e il valore
+
+                    // Aggiungo i filtri alla query se presenti
+                    var queryF = addWhereConditions(fSS,arrQuery[iss])
+                    
+                    // Lancio la query
                     var results = query.runSuiteQL({
-                        query: element
+                        query: queryF
                     });
                     log.debug('results:'+index, results);
                     
                     resData.push(results);
 
                 } else {
-                    // Estrai la chiave e il valore
+                    // Se non ho filtri, lancio la query semplicemente
                     var results = query.runSuiteQL({
-                        query: element
+                        query: arrQuery[iss]
                     });
                     log.debug('results:'+index, results);
                     resData.push(results);

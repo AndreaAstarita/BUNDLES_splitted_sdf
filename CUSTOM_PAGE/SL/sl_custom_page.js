@@ -310,7 +310,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             for (let chiave in params) {
                 if (chiave.startsWith("custpage_")) {
                     filtriPagina[chiave] = params[chiave]; // Solo per visualizzare
-                    // Assegno il valore al filtro corrispondente:
+                    // Assegno il valore al filtro corrispondente: i campi devono corrispondere ai valori 'name' del filtro
                     if (filtriObj.find(oI => oI['name'] === chiave.split('custpage_')[1])) {
                         filtriObj.find(oI => oI['name'] === chiave.split('custpage_')[1]).values = params[chiave];
                         log.debug('Chiave:<br>param[chiave]:', chiave + '<br>' + params[chiave]);
