@@ -113,11 +113,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             } // End loop filtri
             return filtri;
         }
-
+        // Creazione filtri sql, come condizioni WHERE:
         function addWhereConditions(fObj) {
             var filtri = [];
             for (let index = 0; index < fObj.length; index++) {
                 var fEl = fObj[index];
+                // Questa condizione è FONDAMENTALE: indica la presenza o meno di filtri.
                 if (fEl.values) {
                     filtri.push(
                         search.createFilter({
@@ -383,15 +384,21 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             });
                         }
                     } // End Loop sui filtri;
+                    // Estrai la chiave e il valore
+                    var results = query.runSuiteQL({
+                        query: element
+                    });
+                    log.debug('results:'+index, results);
                     
-                    // log.debug({
-                    //     title: "addFiltersNew(fSS):",
-                    //     details: addFiltersNew(fSS)
-                    // });
-                    //resData.push(ssModule.ssResults(ssArr[iss].name, addFiltersNew(fSS)));
+                    resData.push(results);
 
                 } else {
-                    //resData.push(ssModule.ssResults(ssArr[iss].name, []));
+                    // Estrai la chiave e il valore
+                    var results = query.runSuiteQL({
+                        query: element
+                    });
+                    log.debug('results:'+index, results);
+                    resData.push(results);
                 }
             } // End Loop sulle search
 
