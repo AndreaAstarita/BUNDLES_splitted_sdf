@@ -1,0 +1,12 @@
+[
+    {
+        "name": "fulfillmentstatus",
+        "filter": " and BUILTIN.DF( Fulfillment.Status )=",
+        "n_query": 0
+    },
+    {
+        "name": "date",
+        "filter": " and SalesOrder.tranDate > ",
+        "n_query": 0
+    }
+]

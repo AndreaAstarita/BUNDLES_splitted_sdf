@@ -344,14 +344,14 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
         function generateExcel() {
             debugger;
             var baseUrl = url.resolveScript({
-                scriptId: 'customscript_sl_invoice_not_approved',
-                deploymentId: 'customdeploy_sl_invoice_not_approved',
+                scriptId: 'customscript_sl_custom_page_sql',
+                deploymentId: 'customdeploy_sl_custom_page_sql',
             });
 
             var rec = currentRecord.get();
             // Assegno un array di parametri Vero/Falso per ciascuno dei campi della form
             var params = {};
-            ['custpage_subsidiary', 'custpage_details_totals', 'custpage_location', 'custpage_account_manager', 'custpage_createdby'].forEach(function (e) {
+            ['custpage_fulfillmentstatus'].forEach(function (e) {
                 var v = rec.getValue(e);
                 // alert(e + ": " + v + " typeof: " + typeof (v));
                 // Controllo sui Booleani: devono essere settati a 'T' o 'F' anche se vengono letti come true o false. 

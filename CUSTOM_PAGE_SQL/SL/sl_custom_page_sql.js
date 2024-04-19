@@ -115,18 +115,16 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
         }
         // Creazione filtri sql, come condizioni WHERE:
         function addWhereConditions(fObj, query) {
-            var queryFiltered = '';
+            //var queryFiltered = '';
             for (let index = 0; index < fObj.length; index++) {
                 var fEl = fObj[index];
                 // Questa condizione è FONDAMENTALE: indica la presenza o meno di filtri.
                 if (fEl.values) {
                     // Concateno i filtri alla query: Semplice concatenazione di stringhe
-                    queryFiltered = query + " " + fEl.filter + "'" + fEl.values + "'";
-                } else {
-                    queryFiltered = query;
+                    query = query + " " + fEl.filter + "'" + fEl.values + "'";
                 }
             } // End loop filtri
-            return queryFiltered;
+            return query;
         }
 
         // Campi calcolati e SS: (eventuali campi calcolati da aggiungere alla form) 
@@ -258,13 +256,13 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_link_sql' }));
             var campiListNoLink = scriptObj.getParameter({ name: 'custscript_campi_list_sql' }).split(',');
 
-            var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
+            var nomeExcel = scriptObj.getParameter({ name: 'custscript_pagetitle_sql' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
             var filtriObj = JSON.parse(scriptObj.getParameter({ name: 'custscript_filtri_sql' }));
             var pageTitle = scriptObj.getParameter({ name: 'custscript_pagetitle_sql' });
             var csAssociato = scriptObj.getParameter({ name: 'custscript_client_script' });
             var templateHtml = scriptObj.getParameter({ name: 'custscript_templatehtml' });
-            var templateExcel = scriptObj.getParameter({ name: 'custscript_templateExcel' });
+            var templateExcel = scriptObj.getParameter({ name: 'custscript_template_excel' });
 
 
             //log.debug('PARAMETRI DEPLOYMENT:<br>ssMain<br>campiData<br>campiNum<br>campiLink<br>nomeExcel',
@@ -325,26 +323,22 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     for (let ifl = 0; ifl < filtriObj.length; ifl++) {
                         if (filtriObj[ifl].n_query === iss) {
                             log.debug({
-                                title: "filtriObj[" + ifl + "].n_query:<br>arrQuery[" + iss + "]:",
-                                details: filtriObj[ifl].n_query + "<br>" + arrQuery[iss]
+                                title: "filtriObj[" + ifl + "].n_query:<br>filtriObj[" + ifl + "].filter<br>arrQuery[" + iss + "]:",
+                                details: filtriObj[ifl].n_query + "<br>" +filtriObj[ifl].n_query+"<br>"+ arrQuery[iss]
                             });
                             fSS.push(filtriObj[ifl]);
-                            log.debug({
-                                title: "fSS: " + iss + '<br>query: ' + arrQuery[iss],
-                                details: fSS[iss]
-                            });
                         }
                     } // End Loop sui filtri;
 
                     // Aggiungo i filtri alla query se presenti
-                    var queryF = addWhereConditions(fSS, arrQuery[iss])
+                    arrQuery[iss] = addWhereConditions(fSS, arrQuery[iss])
 
                     // Lancio la query
                     var results = query.runSuiteQL({
-                        query: queryF
+                        query: arrQuery[iss]
                     });
                     log.debug('results:', results);
-                    log.debug('results Mapped:', results.asMappedResults()); // DATI MAPPATI: molto interessante
+                    log.debug('results Mapped con filtri:', results.asMappedResults()); // DATI MAPPATI: molto interessante
                     resData.push(results.asMappedResults());
 
                 } else {
@@ -356,10 +350,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     resData.push(results.asMappedResults());
                     // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
                     // il problema resta solo sui campi link
-                    log.debug('results Mapped:', results.asMappedResults());
+                    log.debug('results Mapped NoFiltri:', results.asMappedResults());
                 }
             } // End Loop sulle search
-            
+
             // ------------------------------ CREAZIONE DELLA FORM ------------------------- // 
             var form = serverWidget.createForm({
                 title: pageTitle
@@ -523,7 +517,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             }).updateDisplayType({ displayType: serverWidget.FieldDisplayType.HIDDEN }).defaultValue = 'F';
 
             form.addSubmitButton({
-                label: 'Invoice Not Approved'
+                label: 'Visualizza Dati'
             });
             form.addButton({
                 label: 'Excel',
@@ -531,7 +525,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 functionName: 'generateExcel'
             });
             form.addButton({
-                label: 'Approve Invoices',
+                label: 'Esegui operazione sui dati',
                 id: 'custpage_approved_invoices_button',
                 functionName: 'statusApproved'
             });
@@ -546,10 +540,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 });
                 log.debug({
                     title: "Dati nel report Excel:",
-                    details: renderedReport
+                    details: renderedReport[0]
                 });
                 scriptContext.response.writeFile({
-                    file: generateExcel(renderedReport, getAgingDateFormats(today).sysDateStr, nomeExcel)
+                    file: generateExcel(renderedReport[0], getAgingDateFormats(today).sysDateStr, nomeExcel)
                 });
             } else {
                 log.debug({

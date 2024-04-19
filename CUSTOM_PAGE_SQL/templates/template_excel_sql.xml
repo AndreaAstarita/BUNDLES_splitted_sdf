@@ -31,27 +31,28 @@
                 <Cell><Data ss:Type="String">Document Number</Data></Cell>
                 <Cell><Data ss:Type="String">Ricavi - Costi - Importo Ordinato</Data></Cell>
                 -->
-             <% data.values[0].forEach(element=> { %>
-                    <Cell><Data ss:Type="String"><%=element.label%></Data></Cell>
-             <% }); %>
+             <% for (var key in data.values[0]) { %>
+                    <Cell><Data ss:Type="String"><%=key.toUpperCase()%></Data></Cell>
+             <% }; %>
             </Row>
             <!-- Non ci devono essere spazi tra il tag Data e il suo contenuto -->
             <!-- <Data ss:Type="DateTime"> NON FUNZIONA!!! DEVO USARE LE DATE COME STRINGHE!!! DEVO ANCHE DIVIDERE I CAMPI LISTA DAGLI ALTRI PERCHè IL MODULO SS_MODULE_V4 LI-->
             <%for(var i=0; i < data.values.length; i++ ){ %>
                     <Row>
-                        <%for(var j=0; j < (data.values[i].length); j++ ){ 
-                            // const selectFields=["subsidiary"];
+                        <%for (var key in data.values[i]) { 
+                            var value = data.values[i][key]; // IMPORTANTE PER ASSEGNARE UN VALORE OLTRE ALLA CHIAVE
+                        
                             var linkFields = data.dataType.campiLink;
                             var numFields = data.dataType.campiNum;
                             var listFields = data.dataType.campiListNoLink;
-                            if(linkFields.includes(data.values[i][j].label) || listFields.includes(data.values[i][j].label)){%>
-                                <Cell><% if(data.values[i][j].value.length > 0){%>
-                                    <Data ss:Type="String"><%=data.values[i][j].value[0].text%></Data>
+                            if(linkFields.includes(key) || listFields.includes(key)){%>
+                                <Cell><% if(value.length > 0){%>
+                                    <Data ss:Type="String"><%=value%></Data>
                                 <%}%> </Cell>
-                            <% }else if(!numFields.includes(data.values[i][j].label)){%>
-                                <Cell><Data ss:Type="String"><%=data.values[i][j].value%></Data></Cell>
+                            <% }else if(!numFields.includes(key)){%>
+                                <Cell><Data ss:Type="String"><%=value%></Data></Cell>
                             <%}else{%>
-                                <Cell ss:StyleID="s65"><Data ss:Type="Number"><%=getExcelCurrency(data.values[i][j].value)%></Data></Cell>
+                                <Cell ss:StyleID="s65"><Data ss:Type="Number"><%=getExcelCurrency(value)%></Data></Cell>
                         <%}} %>
                     </Row>
             <% } %>
