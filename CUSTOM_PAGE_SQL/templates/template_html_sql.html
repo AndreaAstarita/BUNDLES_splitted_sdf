@@ -213,6 +213,7 @@
             <td align="right">Totale Record: <%=data.values.length%></td>
         </tr>
     </table>
+    
     <table id="data.values-table" class="blueTable" style="table-layout: auto; width: 100%;">
         <thead>
             <tr>
@@ -224,7 +225,17 @@
                                     <th>Document Number</th>
                                     <th>Ricavi - Costi - Importo Ordinato</th>
                                 -->
-                <% data.values[0].forEach(element=> { 
+                <% 
+                /*
+                data.push(
+                            {
+                                values: resData[iss],
+                                urls: urls,
+                                dataType: dataType
+                            }
+                        );
+                */
+                for (var key in data.values[0]) {
                     // Definisco la colonna nascosta tramite l'assegnazione della classe
                     // Hanno cambiato idea, non vogliono più che sia nascosto:
                     var htc =''
@@ -234,33 +245,24 @@
                     }*/
                     %>
                       
-                    <th id="<%=element.label%>" class="<%=htc %>">
-                        <%=element.label%>
+                    <th id="<%=key%>" class="<%=htc %>">
+                        <%=key.toUpperCase()%>
                     </th>
-                <% }); %>
+                <% }; %>
             </tr>
         </thead>
-        <tfoot>
-            <tr>
-                <td colspan="5">
-                    <div class="links"><a href="#">&laquo;</a> <a class="active" href="#">1</a> <a href="#">2</a> <a
-                            href="#">3</a> <a href="#">4</a> <a href="#">&raquo;</a>
-                    </div>
-                </td>
-            </tr>
-        </tfoot>
-
+        
         <tbody>
             <%for(var i=0; i < data.values.length; i++ ){ %>
                 <tr>
                     <!-- Aggiungo il campo flag alla Form -->
                     <!-- <td><input type="checkbox" id="rowCheckbox<%=i%>" class="rowCheckbox"></td> -->
-                    <%for(var j=0; j < (data.values[i].length); j++ ){ 
-                        // const selectFields=["subsidiary"];
+                    <%for (var key in data.values[i]) { 
+                        var value = data.values[i][key]; // IMPORTANTE PER ASSEGNARE UN VALORE OLTRE ALLA CHIAVE
                         var linkFields = data.dataType.campiLink;
                         var numFields = data.dataType.campiNum;
                         var listFields = data.dataType.campiListNoLink;
-                        if(linkFields.includes(data.values[i][j].label)){
+                        if(linkFields.includes(key)){
                             var hc = "";
                             // DEFINISCO LA CLASSE PER LE COLONNE NASCOSTE: nel mio caso, solo l'id della Invoice
                             // Hanno cambiato idea, non vogliono più che sia nascosto:
@@ -272,22 +274,22 @@
                             }
                             */
                             %>
-                            <td class="<%=hc %>" id="<%=data.values[i][j].label+"_"+i%>">
-                                <a id="<%="href_"+data.values[i][j].label+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
+                            <td class="<%=hc %>" id="<%=key+"_"+i%>">
+                                <a id="<%="href_"+key+"_"+i%>" href="<%=data.urls[key]+'&id='+value%>"
                                     target="_transaction"><%=data.values[i][j].value[0].text%></a>
                             </td>
-                        <%} else if(numFields.includes(data.values[i][j].label)){%>
-                            <td id="<%=data.values[i][j].label+"_"+i%>">
-                                <%=format.format({type:format.Type.CURRENCY,value:Number(data.values[i][j].value)})%>
+                        <%} else if(numFields.includes(key)){%>
+                            <td id="<%=key+"_"+i%>">
+                                <%=format.format({type:format.Type.CURRENCY,value:Number(value)})%>
                             </td>
-                        <%} else if(listFields.includes(data.values[i][j].label)){
-                            if((data.values[i][j].value).length > 0 ) {%>
-                                <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value[0].text%></td>
+                        <%} else if(listFields.includes(key)){
+                            if((value).length > 0 ) {%>
+                                <td id="<%=key+"_"+i%>"><%=value%></td>
                             <%}else{%>
-                                <td id="<%=data.values[i][j].label+"_"+i%>"></td>
+                                <td id="<%=key+"_"+i%>"></td>
                             <%}%>
                         <%} else{%>
-                            <td id="<%=data.values[i][j].label+"_"+i%>"><%=data.values[i][j].value%></td>
+                            <td id="<%=key+"_"+i%>"><%=value%></td>
                         <%}} %>
                 </tr>
                 <% } %>

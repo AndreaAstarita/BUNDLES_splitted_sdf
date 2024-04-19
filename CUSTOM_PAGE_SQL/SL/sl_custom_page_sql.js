@@ -114,15 +114,15 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             return filtri;
         }
         // Creazione filtri sql, come condizioni WHERE:
-        function addWhereConditions(fObj,query) {
-            var queryFiltered ='';
+        function addWhereConditions(fObj, query) {
+            var queryFiltered = '';
             for (let index = 0; index < fObj.length; index++) {
                 var fEl = fObj[index];
                 // Questa condizione è FONDAMENTALE: indica la presenza o meno di filtri.
                 if (fEl.values) {
                     // Concateno i filtri alla query: Semplice concatenazione di stringhe
-                    queryFiltered = query + " " + fEl.filter + "'"+fEl.values+"'";
-                }else{
+                    queryFiltered = query + " " + fEl.filter + "'" + fEl.values + "'";
+                } else {
                     queryFiltered = query;
                 }
             } // End loop filtri
@@ -142,59 +142,15 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     title: "non ho filtri"
                 });
             }
-            /*
-                        log.debug({
-                            title: "RISULTATO GREZZO ssModule.ssResults",
-                            details: res
-                        });
-            */
-            // Parte riguardante i campi calcolati. Potrebbe non servire.
-            /*
-        for (j = 0; j < res.length; j++) {
-            
-            var impOrdinato = res[j].find(oI => oI['label'] === 'Importo Ordinato');
-            var costiFattura = res[j].find(oI => oI['label'] === 'Costi da Fattura');
-            var costiNoteSpese = res[j].find(oI => oI['label'] === 'Costi da Note Spese');
-            var ricaviOrdini = res[j].find(oI => oI['label'] === 'Ricavi da Ordini');
-            var ricaviFatture = res[j].find(oI => oI['label'] === 'Ricavi da Fatture');
-            var ricevutoNonFatturato = res[j].find(oI => oI['label'] === 'Ricevuto non Fatturato');
-            var costiGL = res[j].find(oI => oI['label'] === 'Costi GL');
-            var ricaviGL = res[j].find(oI => oI['label'] === 'Ricavi GL');
-            var ricaviTot = parseFloat(ricaviOrdini.value) + parseFloat(ricaviFatture.value) + parseFloat(ricaviGL.value);
-            var costiTot = parseFloat(costiFattura.value) + parseFloat(costiNoteSpese.value) + parseFloat(costiGL.value) + parseFloat(impOrdinato.value) + parseFloat(ricevutoNonFatturato.value);
-            var margine = (parseFloat(ricaviTot) - parseFloat(costiTot)).toFixed(2);
-
-            
-            var n = res[j].length;
-            // Inserisco nell'array le colonne aggiuntive.
-            res[j][n] = {
-                name: "ricaviTot",
-                label: "Ricavi Totali",
-                value: format.parse({
-                    type: format.Type.FLOAT,
-                    value: ricaviTot
-                })
-            };
-            res[j][n + 1] = {
-                name: "costiTot",
-                label: "Costi Totali",
-                value: format.parse({
-                    type: format.Type.FLOAT,
-                    value: costiTot
-                })
-            };
-            res[j][n + 2] = {
-                name: "margine",
-                label: "Margine",
-                value: format.parse({
-                    type: format.Type.FLOAT,
-                    value: margine
-                })
-            };
-            
-
-        }*/
             return res;
+        }
+        // Metti tutto upcase
+        function upCaseArray(arr) {
+            // set upcase every element of array campiLink
+            arr = arr.map(function (element) {
+                return element.toUpperCase();
+            });
+            return arr;
         }
 
         // Aggiungo i campi: (parametrizzati in base allo stesso parametro)
@@ -263,14 +219,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
             }
         }
-        function creaSubtub(form, arrReports, ssArr) {
+        function creaSubtub(form, arrReports, subTab) {
             log.debug('sono in CREASUBTAB');
             for (var itab = 0; itab < arrReports.length; itab++) {
-                log.debug('Tab' + itab, 'Label: ' + ssArr[itab].subtab);
+                log.debug('Tab' + itab, 'Label: ' + subTab[itab]);
                 const element = arrReports[itab];
                 form.addSubtab({
                     id: 'custpage_asof_resulttab' + itab,
-                    label: ssArr[itab].subtab
+                    label: subTab[itab]
                 });
                 form.addField({
                     id: 'custpage_html_template' + itab,
@@ -293,7 +249,6 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var sqlQuery3 = scriptObj.getParameter({ name: 'custscript_sql_query3' });
             var arrQuery = [sqlQuery, sqlQuery2, sqlQuery3];
             var subTab = scriptObj.getParameter({ name: 'custscript_subtab' }).split(',');
-
 
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_data_sql' }).split(',');
@@ -360,7 +315,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
             // Eccezione: un parametro che non sia un filtro: devo considerare anche questa possibilità
             var tipoReport = params.custpage_details_totals;
-            
+
             // Modifico la funzione che assegna i risultatidella Search, in modo da adattarla a quella in SQL:
             var resData = [];
             // Ciclo su tutte le query invece che sulle SS:
@@ -382,29 +337,30 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     } // End Loop sui filtri;
 
                     // Aggiungo i filtri alla query se presenti
-                    var queryF = addWhereConditions(fSS,arrQuery[iss])
-                    
+                    var queryF = addWhereConditions(fSS, arrQuery[iss])
+
                     // Lancio la query
                     var results = query.runSuiteQL({
                         query: queryF
                     });
                     log.debug('results:', results);
                     log.debug('results Mapped:', results.asMappedResults()); // DATI MAPPATI: molto interessante
-                    resData.push(results);
+                    resData.push(results.asMappedResults());
 
                 } else {
                     // Se non ho filtri, lancio la query semplicemente
                     var results = query.runSuiteQL({
                         query: arrQuery[iss]
                     });
-                    log.debug('results:'+index, results);
-                    resData.push(results);
+                    log.debug('results:' + index, results);
+                    resData.push(results.asMappedResults());
                     // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
                     // il problema resta solo sui campi link
                     log.debug('results Mapped:', results.asMappedResults());
                 }
             } // End Loop sulle search
-
+            
+            // ------------------------------ CREAZIONE DELLA FORM ------------------------- // 
             var form = serverWidget.createForm({
                 title: pageTitle
             });
@@ -422,14 +378,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             reportgroup.isSingleColumn = true;
             // Parametrizzo anche questo:
             form.clientScriptModulePath = csAssociato; // ES: './../CS/gpi_cs_invoice_approved.js';
-            /*
-            var field = form.addField({
-                id: 'custpage_text',
-                type: serverWidget.FieldType.TEXT,
-                label: 'Text',
-                container: 'custpage_filters'
-            }).defaultValue = "campo di test per verificare l'interazione tra SL e CL";
-            */
+
             var template;
             // Parametrizzo anche i template: 2 template, uno per l'excel e uno per l'html
             if (params['custpage_asof_generate_excel'] === 'T') {
@@ -441,13 +390,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     id: templateHtml // ES: './../templates/template_html_invoice.html'
                 }).getContents();
             }
-            /*
-                        var res_SS2 = ssModule.ssResults(ss2, []);
-                        log.debug({
-                            title: "res_SS2",
-                            details: res_SS2
-                        });
-            */
+
             var urls = {};
             // RICORDA: nell'array "campiLink" la chiave è il campo della SS al quale il link farà riferimento, 
             // mentre il valore è il recordType al quale si collega il campo
@@ -479,12 +422,13 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 });
                 var data = [];
                 var renderedReport = [];
+
                 // CICLO SULLE DIVERSE SS:
                 for (var iss = 0; iss < arrQuery.length; iss++) {
                     // Se ottengo dei dati dalla mia SS, allora creo il template
                     if (resData[iss][0]) {
                         log.debug({
-                            title: "resData" + iss + " non è vuoto"
+                            title: "resData[" + iss + "] non è vuoto"
                         });
                         // var data = { values: resData };
 
@@ -534,7 +478,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
                     } else {
                         log.debug({
-                            title: "resData2 è vuoto. Non genero il report"
+                            title: "resData è vuoto. Non genero il report"
                         });
                         renderedReport.push("Nessun risultato per i filtri inseriti");
                     }
@@ -569,7 +513,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             */
             // Per rendere la tabella della larghezza della pagina non devo usare un container ma una subtab
             // Lancio la funzione che genera tutti i tab e i subtab che contengono le SS.
-            creaSubtub(form, renderedReport, ssArr);
+            creaSubtub(form, renderedReport, subTab);
             // Campo fittizio HIDDEN che serve per abilitare il report in excel: 
             // se viene settato a T il report viene abilitato, altrimenti no. 
             form.addField({
