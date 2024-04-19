@@ -389,7 +389,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         query: queryF
                     });
                     log.debug('results:', results);
-                    log.debug('results Mapped:', results.asMappedResults());
+                    log.debug('results Mapped:', results.asMappedResults()); // DATI MAPPATI: molto interessante
                     resData.push(results);
 
                 } else {
@@ -399,6 +399,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     });
                     log.debug('results:'+index, results);
                     resData.push(results);
+                    // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
+                    // il problema resta solo sui campi link
+                    log.debug('results Mapped:', results.asMappedResults());
                 }
             } // End Loop sulle search
 
