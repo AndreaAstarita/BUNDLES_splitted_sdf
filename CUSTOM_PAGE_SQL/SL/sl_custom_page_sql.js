@@ -127,21 +127,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             return query;
         }
 
-        // Campi calcolati e SS: (eventuali campi calcolati da aggiungere alla form) 
-        function getOperationsToData(f, excel_flag, ssMain) {
-            if (f.length > 0) {
-                res = ssModule.ssResults(ssMain, f);
-                log.debug({
-                    title: "Ho dei filtri"
-                });
-            } else {
-                res = ssModule.ssResults(ssMain, []);
-                log.debug({
-                    title: "non ho filtri"
-                });
-            }
-            return res;
-        }
+       
         // Metti tutto upcase
         function upCaseArray(arr) {
             // set upcase every element of array campiLink
@@ -324,7 +310,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         if (filtriObj[ifl].n_query === iss) {
                             log.debug({
                                 title: "filtriObj[" + ifl + "].n_query:<br>filtriObj[" + ifl + "].filter<br>arrQuery[" + iss + "]:",
-                                details: filtriObj[ifl].n_query + "<br>" +filtriObj[ifl].n_query+"<br>"+ arrQuery[iss]
+                                details: filtriObj[ifl].n_query + "<br>" +filtriObj[ifl].filter+"<br>"+ arrQuery[iss]
                             });
                             fSS.push(filtriObj[ifl]);
                         }
