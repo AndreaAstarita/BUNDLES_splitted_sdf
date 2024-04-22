@@ -502,6 +502,14 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 label: "abilito report excel"
             }).updateDisplayType({ displayType: serverWidget.FieldDisplayType.HIDDEN }).defaultValue = 'F';
 
+            form.addField({
+                id: 'custpage_asof_check_subtab',
+                type: serverWidget.FieldType.CHECKBOX,
+                label: "controllo selezione tab"
+            });
+
+
+
             form.addSubmitButton({
                 label: 'Visualizza Dati'
             });

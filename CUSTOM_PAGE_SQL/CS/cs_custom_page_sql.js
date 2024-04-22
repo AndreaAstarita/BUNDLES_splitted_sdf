@@ -135,10 +135,19 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
             return response;
         }
 
-        function pageInit(context) {
-            // alert('ClientScript pageInit triggered')
+        /**
+         * Funzione per gestire l'evento di cambio scheda (tab).
+         */
+        function handleTabChange() {
+            // Inserisci qui la logica che vuoi eseguire quando l'utente cambia scheda.
+            alert("L'utente ha cambiato scheda!");
         }
 
+
+        function pageInit(scriptContext) {
+          
+        }
+        
         function getInvoice(docNum) {
             var invoiceSearchObj = search.create({
                 type: "invoice",
@@ -187,7 +196,7 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
             var linkElement = '';
             var codiceFattura = '';
             var amount = '';
-            
+
             // Nel caso dei campi della form, utilizzo la funzione currentRecord.get() perchè per qualche motivo che mi sfugge, l'estrazione dei campi per ID non funziona
             // Questo significa che il classico comando document.getElementById usato per i campi della tabella NON FUNZIONA
             try {
@@ -211,7 +220,7 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
                 tranidRowsElement = document.getElementById(tranidRows).textContent;
                 //internalidRowsElement = document.getElementById(internalidRows);
                 // alert('la fattura alla riga TEXT' + i + ' è: ' + tranidRowsElement.textContent);
-                
+
                 linkElement = document.getElementById('href_internalid_' + i); // estraggo l'ID dall'elemento dell'href
                 codiceFattura = linkElement.textContent;
                 //alert('ID Fattura: ' + codiceFattura.trim());
@@ -285,9 +294,9 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
                     amountTax = amountTax.split(".").join(""); // SOSTITUISCE TUTTE LE OCCORRENZE DEL PUNTO!!
                     amountNetTax = amountNetTax.split(".").join(""); // SOSTITUISCE TUTTE LE OCCORRENZE DEL PUNTO!!
                     // alert('Amount: ' + amount);
-                    arrTotAmount.push(parseFloat(amount.replace(',','.')));
-                    arrTax.push(parseFloat(amountTax.replace(',','.')));
-                    arrAmountNetTax.push(parseFloat(amountNetTax.replace(',','.')));
+                    arrTotAmount.push(parseFloat(amount.replace(',', '.')));
+                    arrTax.push(parseFloat(amountTax.replace(',', '.')));
+                    arrAmountNetTax.push(parseFloat(amountNetTax.replace(',', '.')));
                     arrTranid.push(tranidRowsElement);
                 }
                 // alert('indice ciclo:'+ i);
@@ -325,7 +334,7 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
                 var response = backgroundProcess(scriptId, deploymentId, params);
                 // alert('response: ' + response);
                 // alert("L'approvazione delle fatture è in corso tramite un processo in background.\nAl termine del processo riceverai una email riepilogativa.");
-                
+
                 var myMsg = message.create({
                     title: 'APPROVAZIONE FATTURE',
                     message: "L'approvazione delle fatture è in corso tramite un processo in background.\nAl termine del processo riceverai una email riepilogativa.",
@@ -333,7 +342,7 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
                     duration: 20000
                 });
                 myMsg.show();
-                
+
             } catch (e) {
                 alert('Non riesco a passare alla restlet: ' + e);
             }
@@ -385,6 +394,7 @@ define(['N/currentRecord', 'N/record', 'N/ui/dialog', 'N/format', 'N/url', './..
         return {
             pageInit: pageInit,
             /*setValTestFunc: setValTestFunc,*/
+            //fieldChanged:fieldChanged,
             generateExcel: generateExcel,
             statusApproved: statusApproved
         }
