@@ -474,14 +474,6 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 label: "abilito report excel"
             }).updateDisplayType({ displayType: serverWidget.FieldDisplayType.HIDDEN }).defaultValue = 'F';
 
-            form.addField({
-                id: 'custpage_asof_check_subtab',
-                type: serverWidget.FieldType.CHECKBOX,
-                label: "controllo selezione tab"
-            });
-
-
-
             form.addSubmitButton({
                 label: 'Visualizza Dati'
             });
@@ -490,11 +482,12 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                 id: 'custpage_generate_excel_button',
                 functionName: 'generateExcel'
             });
-            form.addButton({
-                label: 'Esegui operazione sui dati',
-                id: 'custpage_approved_invoices_button',
-                functionName: 'statusApproved'
-            });
+
+            // form.addButton({
+            //     label: 'Esegui operazione sui dati',
+            //     id: 'custpage_approved_invoices_button',
+            //     functionName: 'statusApproved'
+            // });
 
             var today = new Date();
 
