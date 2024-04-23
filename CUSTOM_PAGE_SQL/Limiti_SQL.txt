@@ -1,0 +1,3 @@
+Esiste un limite di 5000 record per visualizzazione di cui 1000 record per pagina.
+In teoria senza attivare la Feature "SuiteAnalytics Connect" dovrebbero essere 100000, ma non riesco a superare il limite dei 5000.
+Devo fare altri test.
