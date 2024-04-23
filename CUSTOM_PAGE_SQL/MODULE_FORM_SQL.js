@@ -237,7 +237,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             pageTitle,
             params
         ) {
-            
+
             // Nel caso in cui abbia alcuni array vuoti:
             // remove empty elements and the elements equal to "" by array arrQuery
             arrQuery = arrQuery.filter(function (el) {
@@ -292,6 +292,26 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
                     // Aggiungo i filtri alla query se presenti
                     arrQuery[iss] = addWhereConditions(fSS, arrQuery[iss])
+
+                    // DEVO IMPLEMENTARE LA SUDDIVISIONE PER PAGINE PER SUPERARE IL LIMITE DEI 5000 RECORD VISUALIZZATI
+                    // In progress.........
+                    // var resultIterator = query.runSuiteQLPaged({
+                    //     query: sql,
+                    //     pageSize: 10
+                    // }).iterator();
+
+                    // log.debug('passaggio intermedio');
+
+                    // resultIterator.each(function (page) {
+                    //     var pageIterator = page.value.data.iterator();
+                    //     pageIterator.each(function (row) {
+                    //         log.debug('Conteggio: ' + row.value.getValue(0));
+                    //         return true;
+                    //     });
+                    //     return true;
+                    // });
+                    // --------------------------------- Fine Implemetazione paginazione ------------------------------ //
+
 
                     // Lancio la query
                     var results = query.runSuiteQL({
