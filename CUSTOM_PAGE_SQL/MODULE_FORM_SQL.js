@@ -294,42 +294,72 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     arrQuery[iss] = addWhereConditions(fSS, arrQuery[iss])
 
                     // DEVO IMPLEMENTARE LA SUDDIVISIONE PER PAGINE PER SUPERARE IL LIMITE DEI 5000 RECORD VISUALIZZATI
-                    // In progress.........
-                    // var resultIterator = query.runSuiteQLPaged({
-                    //     query: sql,
-                    //     pageSize: 10
-                    // }).iterator();
+                    var resultIterator = query.runSuiteQLPaged({
+                        query: arrQuery[iss],
+                        pageSize: 1000
+                    }).iterator();
 
-                    // log.debug('passaggio intermedio');
-
-                    // resultIterator.each(function (page) {
-                    //     var pageIterator = page.value.data.iterator();
-                    //     pageIterator.each(function (row) {
-                    //         log.debug('Conteggio: ' + row.value.getValue(0));
-                    //         return true;
-                    //     });
-                    //     return true;
-                    // });
+                    var results = new Array();
+                    resultIterator.each(function (page) {
+                        log.debug({
+                            title: "page.value.data:",
+                            details: page.value.data
+                        });
+                        var pageRes = page.value.data;
+                        var pageResMap = pageRes.asMappedResults();
+                        log.debug({
+                            title: "pageResMap:",
+                            details: pageResMap
+                        });
+                        results = results.concat(pageResMap);
+                        return true;
+                    });
                     // --------------------------------- Fine Implemetazione paginazione ------------------------------ //
 
 
                     // Lancio la query
-                    var results = query.runSuiteQL({
-                        query: arrQuery[iss]
-                    });
+                    // var results = query.runSuiteQL({
+                    //     query: arrQuery[iss]
+                    // });
                     log.debug('results:', results);
-                    log.debug('results Mapped con filtri:', results.asMappedResults()); // DATI MAPPATI: molto interessante
-                    resData.push(results.asMappedResults());
+                    // log.debug('results Mapped con filtri:', results.asMappedResults()); // DATI MAPPATI: molto interessante
+                    // resData.push(results.asMappedResults());
+                    resData.push(results);
                 } else {
-                    // Se non ho filtri, lancio la query semplicemente
-                    var results = query.runSuiteQL({
-                        query: arrQuery[iss]
+                     // DEVO IMPLEMENTARE LA SUDDIVISIONE PER PAGINE PER SUPERARE IL LIMITE DEI 5000 RECORD VISUALIZZATI
+                     var resultIterator = query.runSuiteQLPaged({
+                        query: arrQuery[iss],
+                        pageSize: 1000
+                    }).iterator();
+
+                    var results = new Array();
+                    resultIterator.each(function (page) {
+                        log.debug({
+                            title: "page.value.data:",
+                            details: page.value.data
+                        });
+                        var pageRes = page.value.data;
+                        var pageResMap = pageRes.asMappedResults();
+                        log.debug({
+                            title: "pageResMap:",
+                            details: pageResMap
+                        });
+                        results = results.concat(pageResMap);
+                        return true;
                     });
-                    log.debug('results:' + index, results);
-                    resData.push(results.asMappedResults());
-                    // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
-                    // il problema resta solo sui campi link
-                    log.debug('results Mapped NoFiltri:', results.asMappedResults());
+                    // --------------------------------- Fine Implemetazione paginazione ------------------------------ //
+
+                    // Se non ho filtri, lancio la query semplicemente
+                    // var results = query.runSuiteQL({
+                    //     query: arrQuery[iss]
+                    // });
+                    // log.debug('results:' + index, results);
+                    // resData.push(results.asMappedResults());
+                    // // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
+                    // // il problema resta solo sui campi link
+                    // log.debug('results Mapped NoFiltri:', results.asMappedResults());
+                    log.debug('results Mapped NoFiltri:', results);
+                    resData.push(results);
                 }
             } // End Loop sulle search
 
