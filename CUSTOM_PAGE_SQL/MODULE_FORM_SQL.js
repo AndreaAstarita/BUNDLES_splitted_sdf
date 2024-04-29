@@ -301,16 +301,16 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
                     var results = new Array();
                     resultIterator.each(function (page) {
-                        log.debug({
-                            title: "page.value.data:",
-                            details: page.value.data
-                        });
+                        // log.debug({
+                        //     title: "page.value.data:",
+                        //     details: page.value.data
+                        // });
                         var pageRes = page.value.data;
                         var pageResMap = pageRes.asMappedResults();
-                        log.debug({
-                            title: "pageResMap:",
-                            details: pageResMap
-                        });
+                        // log.debug({
+                        //     title: "pageResMap:",
+                        //     details: pageResMap
+                        // });
                         results = results.concat(pageResMap);
                         return true;
                     });
@@ -321,7 +321,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     // var results = query.runSuiteQL({
                     //     query: arrQuery[iss]
                     // });
-                    log.debug('results:', results);
+
+                    // log.debug('results:', results);
+                    
                     // log.debug('results Mapped con filtri:', results.asMappedResults()); // DATI MAPPATI: molto interessante
                     // resData.push(results.asMappedResults());
                     resData.push(results);
@@ -334,16 +336,18 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
 
                     var results = new Array();
                     resultIterator.each(function (page) {
-                        log.debug({
-                            title: "page.value.data:",
-                            details: page.value.data
-                        });
+                        // ATTENZIONE: questi log, pur essendo molto utili, devono rimanere commentati perchè per grandi moli di dati rischiano di far andare il programma in errore-
+                        // nello specifico l'errore: TypeError: Do not know how to serialize a BigInt [at JSON.stringify (native), at Object.creaPaginaDaSql
+                        // log.debug({
+                        //     title: "page.value.data:",
+                        //     details: page.value.data
+                        // });
                         var pageRes = page.value.data;
                         var pageResMap = pageRes.asMappedResults();
-                        log.debug({
-                            title: "pageResMap:",
-                            details: pageResMap
-                        });
+                        // log.debug({
+                        //     title: "pageResMap:",
+                        //     details: pageResMap
+                        // });
                         results = results.concat(pageResMap);
                         return true;
                     });
@@ -358,7 +362,9 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     // // Mappatura dei campi che dovrebbe darci le etichette saparate da '_' COME CONVENZIONE.
                     // // il problema resta solo sui campi link
                     // log.debug('results Mapped NoFiltri:', results.asMappedResults());
-                    log.debug('results Mapped NoFiltri:', results);
+                    
+                    
+                    // log.debug('results Mapped NoFiltri:', results);
                     resData.push(results);
                 }
             } // End Loop sulle search

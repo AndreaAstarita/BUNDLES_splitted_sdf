@@ -23,7 +23,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var scriptObj = runtime.getCurrentScript();
             var sqlQuery = scriptObj.getParameter({ name: 'custscript_sql_query_module' });
             var sqlQuery2 = scriptObj.getParameter({ name: 'custscript_sql_query2_module' });
-            var arrQuery = [sqlQuery, sqlQuery2];
+            var sqlQuery3 = scriptObj.getParameter({ name: 'custscript_sql_query3_module' });
+            var arrQuery = [sqlQuery, sqlQuery2, sqlQuery3];
             var subTab = scriptObj.getParameter({ name: 'custscript_subtab_module' }).split(',');
             // PArametri da trasformare in Array:
             var campiData = scriptObj.getParameter({ name: 'custscript_campi_data_sql_module' }).split(',');
