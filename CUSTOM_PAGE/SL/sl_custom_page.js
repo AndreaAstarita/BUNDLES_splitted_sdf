@@ -279,7 +279,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
             var campiString = scriptObj.getParameter({ name: 'custscript_campi_string'}).split(',');
             // campiLink == > Deve essere passato in formato oggetto
             var campiLink = JSON.parse(scriptObj.getParameter({ name: 'custscript_campi_linkss' }));
-            var campiListNoLink = scriptObj.getParameter({ name: 'custscript_campi_list_nolinkss' }).split(',');
+            var campiListNoLink = (scriptObj.getParameter({ name: 'custscript_campi_list_nolinkss' }) ? scriptObj.getParameter({ name: 'custscript_campi_list_nolinkss' }).split(',') :'');
             
             var nomeExcel = scriptObj.getParameter({ name: 'custscript_nome_excel' });
             // Imposto i filtri che corrispondono ai campi che voglio inserire nella form
@@ -486,7 +486,8 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     // Se ottengo dei dati dalla mia SS, allora creo il template
                     if (resData[iss][0]) {
                         log.debug({
-                            title: "resData" + iss + " non è vuoto"
+                            title: "resData[" + iss + "] non è vuoto",
+                            details: resData[iss]
                         });
                         // var data = { values: resData };
 
@@ -500,10 +501,10 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                         };
                         // Aggiungo i pezzi di data
                         data.push(
-                            {
-                                values: resData[iss],
+                            {   
                                 urls: urls,
-                                dataType: dataType
+                                dataType: dataType,
+                                values: resData[iss]
                             }
                         );
 
@@ -522,6 +523,11 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                             title: 'compiled:<br>getExcelDate:<br>getExcelCurrency:',
                             details: compiled + '<br>' + getExcelDate + '<br>' + getExcelCurrency
                         });
+                        log.debug({
+                            title: 'data[iss]:',
+                            details: data[iss]
+                        });
+                        
                         // Aggiungo la formattazione per creare il report Excel:
                         renderedReport.push(compiled({
                             data: data[iss],
