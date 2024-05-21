@@ -3,7 +3,42 @@
 * @NApiVersion 2.1
 */
 define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, search, record, render, file) {
-  // Funzioni di autogenerazione delle cartelle:
+  function findFile(fileName,folder) {
+    var fileSearchObj = search.create({
+      type: "file",
+      filters:
+      [
+         ["name","is",fileName], 
+         "AND", 
+         ["folder","is",folder], 
+      ],
+      columns:
+      [
+         search.createColumn({
+            name: "name",
+            sort: search.Sort.ASC,
+            label: "Name"
+         }),
+         search.createColumn({name: "internalid", label: "Internal ID"})
+      ]
+   });
+   var fileId;
+   var searchResultCount = fileSearchObj.runPaged().count;
+   log.debug("fileSearchObj result count",searchResultCount);
+    if (searchResultCount >= 1) {
+      fileSearchObj.run().each(function (result) {
+        fileId = result.getValue({
+          name: "internalid",
+        });
+        return false;
+      });
+    } else {
+      return null;
+    }
+    return fileId;
+  }
+
+  // ------------------------------- Funzioni di autogenerazione delle cartelle:
   function findFolder(folderName, folderParentName) {
     var customFilters = [];
     customFilters.push(["name", "is", folderName]);
@@ -55,6 +90,7 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     return folderId;
   }
 
+  // Generazione di folder a partire dai Path: Serve per evitare di cambiare gli ID quando si passa da un ambiente all'altro.
   function generateFolderFromPath(path) {
     var folderHierarchy = path.split("/");
     var parentFolder = null;
@@ -136,9 +172,15 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
   }
 
   function popolaAdvancedTemplate(templateId, arrayElementsHead, arrayElementsLines, folderPdf, nomeFileOutput) {
-    var advTemplate = file.load(templateId);
+    log.debug("173",templateId);
+    var advTemplate = file.load({
+      id: templateId
+    });
+    log.debug("176");
     var renderer = render.create();
+    log.debug("179",templateId);
     renderer.templateContent = advTemplate.getContents();
+    log.debug("181",templateId);
     for (var i = 0; i < arrayElementsHead.length; i++) {
       // ESEMPIO DI AGGIUNTA CAMPO TESTATA:
       /*
@@ -153,6 +195,7 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         alias: arrayElementsHead[i].alias,
         data: arrayElementsHead[i].obj
       });
+      log.debug("196", renderer);
     }
     for (var j = 0; j < arrayElementsLines.length; j++) {
       /** 
@@ -169,12 +212,15 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         data: arrayElementsLines[j].obj
       });
     }
+    log.debug("213", renderer);
     var contentXML = renderer.renderAsString();
+    log.debug("215", contentXML);
     var fileObj = file.create({
       name: nomeFileOutput, // devo parametrizzarlo!!!
       fileType: file.Type.XMLDOC,
       contents: contentXML
     });
+    log.debug("218", fileObj);
     var autoFolder = generateFolderFromPath(folderPdf); // definisco il nome della cartella nel file cabinet
 
     fileObj.folder = autoFolder;
@@ -247,7 +293,9 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     generatePdfFileFromRawXml: generatePdfFileFromRawXml,
     createTableXML: createTableXML,
     popolaAdvancedTemplate: popolaAdvancedTemplate,
-    creaPdfAdvancedTemplateDaRecord: creaPdfAdvancedTemplateDaRecord
+    creaPdfAdvancedTemplateDaRecord: creaPdfAdvancedTemplateDaRecord,
+    generateFolderFromPath: generateFolderFromPath,
+    findFile: findFile
   };
 });
 
