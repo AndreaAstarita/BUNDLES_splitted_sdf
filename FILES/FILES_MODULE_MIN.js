@@ -1,1 +1,0 @@
-define([],function(){return{creaCSV:function n(r,u,e){var o=r.join(e)+"\r\n",i=[],a=[];for(ii=0;ii<u.length;ii++){for(t=0,i=[];t<r.length;t++){var f=u[ii].find(n=>n.label===r[t]);f?i.push(f.value):i.push("")}i=i.join(e),a.push(i)}return o+a.join("\r\n")}}});

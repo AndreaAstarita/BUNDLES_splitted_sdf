@@ -3,28 +3,71 @@
 * @NApiVersion 2.1
 */
 define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, search, record, render, file) {
-  function findFile(fileName,folder) {
+  function creaCSV(testata, dati, separatore) {
+    var testataCSV = testata.join(separatore) + "\r\n";
+    var riga = [];
+    var corpo = [];
+
+    for (ii = 0; ii < dati.length; ii++) {
+      riga = [];
+      for (t = 0; t < testata.length; t++) {
+        // Individuo l'elemento dell'array a partire da un elemento dell'oggeto di cui fa parte
+        var elem = dati[ii].find((i) => i.label === testata[t]);
+        if (elem) {
+          riga.push(elem.value);
+        } else {
+          riga.push("");
+        }
+      }
+      riga = riga.join(separatore);
+      corpo.push(riga);
+      // FINE RIGA
+    }
+    var corpoCSV = corpo.join("\r\n");
+    csv = testataCSV + corpoCSV;
+    return csv;
+  }
+  /*
+
+  ESEMPIO DI DATI DI INPUT:
+  const testata = ["Nome", "Cognome", "Età"];
+  const dati = [
+    [
+      { label: "Nome", value: "Mario" },
+      { label: "Cognome", value: "Rossi" },
+      { label: "Età", value: "30" }
+    ],
+    [
+      { label: "Nome", value: "Anna" },
+      { label: "Età", value: "25" }
+    ]
+  ];
+  const separatore = ";"; // Puoi impostare il separatore desiderato, come ad esempio ";"
+
+  */
+
+  function findFile(fileName, folder) {
     var fileSearchObj = search.create({
       type: "file",
       filters:
-      [
-         ["name","is",fileName], 
-         "AND", 
-         ["folder","is",folder], 
-      ],
+        [
+          ["name", "is", fileName],
+          "AND",
+          ["folder", "is", folder],
+        ],
       columns:
-      [
-         search.createColumn({
+        [
+          search.createColumn({
             name: "name",
             sort: search.Sort.ASC,
             label: "Name"
-         }),
-         search.createColumn({name: "internalid", label: "Internal ID"})
-      ]
-   });
-   var fileId;
-   var searchResultCount = fileSearchObj.runPaged().count;
-   log.debug("fileSearchObj result count",searchResultCount);
+          }),
+          search.createColumn({ name: "internalid", label: "Internal ID" })
+        ]
+    });
+    var fileId;
+    var searchResultCount = fileSearchObj.runPaged().count;
+    log.debug("fileSearchObj result count", searchResultCount);
     if (searchResultCount >= 1) {
       fileSearchObj.run().each(function (result) {
         fileId = result.getValue({
@@ -172,15 +215,15 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
   }
 
   function popolaAdvancedTemplate(templateId, arrayElementsHead, arrayElementsLines, folderPdf, nomeFileOutput) {
-    log.debug("173",templateId);
+    log.debug("173", templateId);
     var advTemplate = file.load({
       id: templateId
     });
     log.debug("176");
     var renderer = render.create();
-    log.debug("179",templateId);
+    log.debug("179", templateId);
     renderer.templateContent = advTemplate.getContents();
-    log.debug("181",templateId);
+    log.debug("181", templateId);
     for (var i = 0; i < arrayElementsHead.length; i++) {
       // ESEMPIO DI AGGIUNTA CAMPO TESTATA:
       /*
