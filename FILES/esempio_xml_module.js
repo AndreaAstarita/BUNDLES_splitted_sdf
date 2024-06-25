@@ -2,7 +2,7 @@
  * @NApiVersion 2.0
  * @NScriptType UserEventScript
  */
-define(['N/log', 'N/record', './MODULE_XML_PDF'],
+define(['N/log', 'N/record', './MODULE_XML_PDF_CSV'],
     /**
      * @param {log} log
      * @param {record} record
