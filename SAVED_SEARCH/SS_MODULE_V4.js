@@ -15,21 +15,25 @@ define(["N/search"], function (search) {
 
     return resultArray;
   }
-  function noDuplicati(oldValueElement, label, name){
-    return (!oldValueElement ? label : "Etichetta Duplicata campo: "+ name)
+  // Funzione che serve ad evitare gli errori dovutiad estrazioni di campi lista nella SS
+  function checkListFields(ssResults, label, index) {
+    return (ssResults[index].find(oI => oI['label'] === label).value[0] ? ssResults[index].find(oI => oI['label'] === label).value[0].text : '')
+  }
+  function noDuplicati(oldValueElement, label, name) {
+    return (!oldValueElement ? label : "Etichetta Duplicata campo: " + name)
   }
   // FUNZIONE CHE RESTITUISCE LA FORMA CONTRATTA DELL'OUTPUT
   function compressOutput(outputComplete) {
     var outputCompressed = [];
     for (j = 0; j < outputComplete.length; j++) {
       var elSS = {};
-      
+
       for (i = 0; i < outputComplete[j].length; i++) {
         var labelCompress = noDuplicati(elSS[outputComplete[j][i].label], outputComplete[j][i].label, outputComplete[j][i].name)
         if (Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value[0]) {
           // log.debug("campo di tipo lista:", outputComplete[j][i].value);
           elSS[labelCompress] = outputComplete[j][i].value[0].text;
-        } else if(Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value.length===0){
+        } else if (Array.isArray(outputComplete[j][i].value) && outputComplete[j][i].value.length === 0) {
           elSS[labelCompress] = "";
         }
         else {
@@ -106,11 +110,12 @@ define(["N/search"], function (search) {
   }
   return {
     ssResults: ssResults,
-    compressOutput: compressOutput
+    compressOutput: compressOutput,
+    checkListFields: checkListFields
   };
 });
 /*
-ISTRUZIONI PER L'USO: 
+ISTRUZIONI PER L'USO:
 ssResults(SavedSearch, dynamicFilters):
 1 - ID della SavedSearch
 2 - filtro aggiuntivo alla Saved Search
@@ -136,7 +141,7 @@ var f1 = search.createFilter({
   filters.push(["custrecord_nexil_entity.type", "anyof", "CustJob"])
 
   var arrConFiltri = ssResults('customsearch_reso_gratuito', filtri);
-  
+
 */
 
 // LA COSTRUZIONE DEI FILTRI IN OR:
