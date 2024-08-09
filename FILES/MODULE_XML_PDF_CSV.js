@@ -374,5 +374,8 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
           obj: recItems, // oggetto contenente tutte le coppie chiave/valore dei campi che dobbiamo inserire nella tabella
           alias: 'record' // in questo caso l'alias è il tag del record type non quello della sublist
       });
- * 
+ * ATTENZIONE!!!!!
+      L'alias della testata deve essere DIVERSO dall'alias delle linee!!
+      Se sono uguali, il programma prende come oggetto solo l'ultimo che legge, vale a dire quello delle linee.
+      Di conseguenza il template non visualizzerà i campi di testata.
  */
