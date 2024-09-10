@@ -44,6 +44,25 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
   ];
   const separatore = ";"; // Puoi impostare il separatore desiderato, come ad esempio ";"
 
+  // Salvo il file csv
+            try {
+                var csvFile = file.create({
+                    name: 'Resume_Bills_Approved_' + (new Date().toLocaleDateString("en-US")) + '.csv',
+                    fileType: file.Type.CSV,
+                    contents: csvCompleto,
+                    folder: module_xml_pdf.generateFolderFromPath('/SuiteScripts/GPI/Custom_Form_Bill/OUTPUT_FILES')
+                });
+                var fileCsvId = csvFile.save();
+                log.debug({
+                    title: "File ID CSV:",
+                    details: fileCsvId
+                });
+            } catch (e) {
+                log.error({
+                    title: e.title,
+                    details: e.message
+                });
+            }
   */
 
   function findFile(fileName, folder) {
