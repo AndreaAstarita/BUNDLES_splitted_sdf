@@ -15,6 +15,11 @@ define(["N/search"], function (search) {
 
     return resultArray;
   }
+
+  // Risolve il problema delle etichette scritte male: res[0].find(oI => oI['label'].toUpperCase().replace(' ', '_') === 'STAMPA_DESC')
+  function resolveLabelName(labelName) {
+    return labelName.toUpperCase().replace(' ', '_')
+  }
   // Funzione che serve ad evitare gli errori dovutiad estrazioni di campi lista nella SS
   function checkListFields(ssResults, label, index) {
     return (ssResults[index].find(oI => oI['label'] === label).value[0] ? ssResults[index].find(oI => oI['label'] === label).value[0].text : '')
