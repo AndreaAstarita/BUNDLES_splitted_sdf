@@ -198,7 +198,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.SELECT,
-                        label: filtriObj[ii].name,
+                        label: filtriObj[ii].label,
                         source: filtriObj[ii].source,
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
@@ -211,7 +211,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.SELECT,
-                        label: filtriObj[ii].name,
+                        label: filtriObj[ii].label,
                         source: filtriObj[ii].source,
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
@@ -225,7 +225,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.DATE,
-                        label: filtriObj[ii].name,
+                        label: filtriObj[ii].label,
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
 
@@ -239,7 +239,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.FLOAT,
-                        label: filtriObj[ii].name,
+                        label: filtriObj[ii].label,
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
 
@@ -253,7 +253,7 @@ define(['N/log', 'N/ui/serverWidget', 'N/encode', 'N/search', 'N/redirect', 'N/u
                     form.addField({
                         id: 'custpage_' + filtriObj[ii].name,
                         type: serverWidget.FieldType.TEXT,
-                        label: filtriObj[ii].name,
+                        label: filtriObj[ii].label,
                         container: 'custpage_filters'
                     }).defaultValue = ((filtriObj[ii].values !== null && filtriObj[ii].values !== '') ? filtriObj[ii].values : '');
 
