@@ -185,6 +185,8 @@ function getJoin(result_1, result_2, joinConfig, joinType = 'inner') {
 // fUNZIONE CHE METTEIN JOIN ANCHE RISULTATI DI TIPO DIFFERENTE
 // Funzione per creare le Join tra 2 risultati di SavedSearch
 function getJoinCo(result_1, result_2, joinConfig, joinType = 'inner') {
+    log.debug('getJoinCo', 'Inizio funzione getJoinCo');
+    
     // Validazione degli input
     if (!Array.isArray(result_1) || !Array.isArray(result_2)) {
         throw new Error('I set di risultati devono essere array');
@@ -283,6 +285,7 @@ function getJoinCo(result_1, result_2, joinConfig, joinType = 'inner') {
             result2Map.get('all').push(row);
         }
     });
+    log.debug('result2Map', Array.from(result2Map.keys()));
 
     // Creazione di un set per tracciare le righe di result_2 corrispondenti per join esterno completo/destro
     const matchedResult2Rows = new Set();
@@ -344,6 +347,7 @@ function getJoinCo(result_1, result_2, joinConfig, joinType = 'inner') {
 
         return [];
     }).flat().filter(row => row !== null);
+    log.debug('joinedResults after processing result_1', joinedResults);
 
     // Gestione del join esterno destro e completo
     if (joinType === 'right' || joinType === 'full') {
@@ -379,6 +383,7 @@ function getJoinCo(result_1, result_2, joinConfig, joinType = 'inner') {
             }
         });
     }
+    // log.debug('Final joinedResults', joinedResults);
 
     return joinedResults;
 }
