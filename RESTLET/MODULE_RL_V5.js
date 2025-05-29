@@ -486,6 +486,10 @@ define(['N/log', 'N/record', 'N/query', 'N/search', 'N/file', 'N/runtime'],
 
         // Funzione di salvataggio record:
         function getDataRecord(inputDatas, recordType, JSONrecordTypeLineID, keyField) {
+            // Eseguo il parse del recordTypeLineID se è stato passato come JSON:
+            if(JSONrecordTypeLineID){
+                var recordTypeLineID = JSON.parse(JSONrecordTypeLineID);
+            }
             try {
                 var Int_ID = searchIntID(recordType, inputDatas[keyField], keyField);
 
@@ -1133,4 +1137,13 @@ se vogliamo inserire un allegato dobbiamo scrivere il file in base64 direttament
 che includono la cartella di savataggio, il nome e il tipo ecc,
 direttamente nel tag "files" che diventa l'array contenitore di tutti gli allegati.
 Ciascun allegato sarà un oggetto composto dal suo contenuto e dalle sue proprietà.
+*/
+
+// Esempio di RECORD TYPE LINE ID
+/*
+{
+"addressbook":"label",
+"submachine":"subsidiary",
+"recmachcustrecord_nexil_eleinv_customer":"custrecord_nexil_eleinv_paofficeaddr"
+}
 */
