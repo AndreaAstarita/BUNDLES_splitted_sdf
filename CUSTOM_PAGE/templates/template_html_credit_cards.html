@@ -1,0 +1,493 @@
+<form action="javascript:void(0)" id="custpage_lista_record_form" name="custpage_lista_record_form" style="margin: 0">
+    <script>
+        const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
+        var comparer = function (idx, asc) {
+            return function (a, b) {
+                return function (v1, v2) {
+                    return (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2))
+                        ? v1 - v2
+                        : v1.toString().localeCompare(v2);
+                }(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
+            }
+        };
+    
+        // Attach the sorting functionality to the table headers
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('th').forEach(th => th.addEventListener('click', (() => {
+                const table = th.closest('table');
+                const tbody = table.querySelector('tbody');
+                Array.from(tbody.querySelectorAll('tr'))
+                    .sort(comparer(Array.from(th.parentNode.children).indexOf(th), this.asc = !this.asc))
+                    .forEach(tr => tbody.appendChild(tr));
+            })));
+    
+            // Listener per selezionare automaticamente tutti i record che ho selezionando quello in testata
+            document.getElementById('headerCheckbox').addEventListener('change', function() {
+                var rowCheckboxes = document.getElementsByClassName('rowCheckbox');
+                for (var i = 0; i < rowCheckboxes.length; i++) {
+                    // alert(rowCheckboxes[i].checked);
+                    rowCheckboxes[i].checked = this.checked;
+                }
+            });
+
+            // Listener per inviare i dati al server quando cambio un campo senza ricaricare la pagina
+            document.querySelectorAll('.editabili').forEach(input => {
+                input.addEventListener('change', async function () {
+                    const row = this.closest('tr');
+                    const recordIdLink = row.querySelector('a[id^="href_internalid_"]'); // Estrae tutti gli elementi con l'id che comincia con href_internalid_
+                    const recordId = recordIdLink ? new URL(recordIdLink.href).searchParams.get('id') : null;
+                    if (!recordId) {
+                        alert('Errore: ID del record non trovato.');
+                        return;
+                    }
+
+                    // Nel caso di campo Select: il tag è TD e non TR, quindi lo prendo in modo diverso:
+                    if (this.tagName.toLowerCase() === 'td') {
+                        const selectElement = this.querySelector('select');
+                        const selectedIndex = selectElement.selectedIndex;
+                        const selectedValue = selectElement.options[selectedIndex].value;
+                        const selectedText = selectElement.options[selectedIndex].text;
+                        alert(`Selected Value: ${selectedValue}, Selected Text: ${selectedText}`);
+                        this.value = selectedValue; // Imposto il valore del campo con l'ID selezionato
+                    }
+
+                    // alert("checked:"+this.checked);
+
+                    const modifiedField = this.id;
+                    const modifiedValue = (this.type === 'checkbox') ? this.checked : this.value;
+                    
+                    const payload = {
+                        id: recordId,
+                        field: modifiedField,
+                        value: modifiedValue
+                    };
+                    alert("Dati passati alla restlet:\n" + JSON.stringify(payload));
+                    try {
+                        // Anche in questo punto DOVRò CAMBIARE LA RESTLET:
+                        // SBX: script=6762&deploy=1
+                        const response = await fetch('/app/site/hosting/restlet.nl?script=6762&deploy=1', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        if (data.success) {
+                            alert('Modifica salvata con successo!');
+                        } else {
+                            alert('Errore durante il salvataggio: ' + data.message);
+                        }
+                    } catch (error) {
+                        alert('Errore durante la comunicazione con il server.');
+                    }
+                });
+            }); // Fine dei campi editabili
+
+
+
+        });
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            // Seleziona tutte le celle con id contenente il token "_link_"
+            const linkFieldsCells = document.querySelectorAll('td[id*="_link_"]');
+
+            for (const cell of linkFieldsCells) {
+                console.log("cell:", cell);
+                const transactionType = cell.getAttribute('data-transaction-type'); // Estrai il tipo di transazione dalla cella
+                const opzioneDefault = cell.getAttribute('opzione-default');
+                if (transactionType) {
+                    // Esegui la chiamata AJAX per ottenere i risultati della Saved Search
+                    const results = await fetchSavedSearchResults(transactionType);
+                    console.log("results:", results);
+                    // Crea una select e popola con i risultati
+                    const select = document.createElement('select');
+                    select.classList.add('editabili');
+                    results.forEach(result => {
+                        const option = document.createElement('option');
+                        option.value = result.id;
+                        option.textContent = result.text;
+                        if (result.id === opzioneDefault) {
+                            option.selected = true; // Imposta l'opzione predefinita
+                        }
+                        select.appendChild(option);
+                    });
+
+                    // Sostituisci il contenuto della cella con la select
+                    cell.innerHTML = '';
+                    cell.appendChild(select);
+                }
+            }
+        });
+
+        // Funzione per richiamare il Restlet e ottenere i risultati della Saved Search:
+        // DEVO RICORDARMI DI CAMBIARE L'URL DA UN AMBIENTE ALL'ALTRO!!!!
+        // SBX: script=6763&deploy=1
+        async function fetchSavedSearchResults(transactionType) {
+            const url = `/app/site/hosting/restlet.nl?script=6763&deploy=1&transactionType=${transactionType}`;
+            console.log("URL per la chiamata RESTLET:", url);
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Errore durante il recupero dei dati:', error);
+                return [];
+            }
+        }
+
+    </script>
+    
+    <style>
+        table.blueTable {
+            border: 1px solid #1C6EA4;
+            background-color: #EEEEEE;
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+        }
+
+        table.blueTable td,
+        table.blueTable th {
+            border: 1px solid #AAAAAA;
+            padding: 3px 2px;
+        }
+
+        table.blueTable tbody td {
+            font-size: 13px;
+        }
+
+        table.blueTable tr:nth-child(even) {
+            background: #D0E4F5;
+        }
+
+        table.blueTable thead {
+            background: #1C6EA4;
+            background: -moz-linear-gradient(top, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+            background: -webkit-linear-gradient(top, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+            background: linear-gradient(to bottom, #5592bb 0%, #327cad 66%, #1C6EA4 100%);
+            border-bottom: 2px solid #444444;
+        }
+
+        table.blueTable thead th {
+            font-size: 15px;
+            font-weight: bold;
+            color: #FFFFFF;
+            border-left: 2px solid #D0E4F5;
+        }
+
+        table.blueTable thead th:first-child {
+            border-left: none;
+        }
+
+        table.blueTable tfoot {
+            font-size: 14px;
+            font-weight: bold;
+            color: #FFFFFF;
+            background: #D0E4F5;
+            background: -moz-linear-gradient(top, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+            background: -webkit-linear-gradient(top, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+            background: linear-gradient(to bottom, #dcebf7 0%, #d4e6f6 66%, #D0E4F5 100%);
+            border-top: 2px solid #444444;
+        }
+
+        table.blueTable tfoot td {
+            font-size: 14px;
+        }
+
+        table.blueTable tfoot .links {
+            text-align: right;
+        }
+
+        table.blueTable tfoot .links a {
+            display: inline-block;
+            background: #1C6EA4;
+            color: #FFFFFF;
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        table.minimalistBlack {
+            table-layout: auto;
+            border: 1px solid #000000;
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+        }
+
+        table.minimalistBlack td,
+        table.minimalistBlack th {
+            border: 0px solid #000000;
+            padding: 5px 4px;
+        }
+
+        table.minimalistBlack tbody td {
+            font-size: 13px;
+        }
+
+        table.minimalistBlack thead {
+            background: #CFCFCF;
+            background: -moz-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: -webkit-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: linear-gradient(to bottom, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            border-bottom: 0px solid #000000;
+        }
+
+        table.minimalistBlack thead th {
+            font-size: 15px;
+            font-weight: bold;
+            color: #000000;
+            text-align: left;
+            border-left: 3px solid #D0E4F5;
+        }
+
+        table.minimalistBlack thead th:first-child {
+            border-left: none;
+        }
+
+        table.minimalistBlack tfoot {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            border-top: 3px solid #000000;
+        }
+
+        table.minimalistBlack tfoot td {
+            font-size: 14px;
+        }
+
+        .leftColumn {
+            background: #CFCFCF;
+            background: -moz-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: -webkit-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: linear-gradient(to bottom, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            border-bottom: 3px solid #000000;
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: left;
+        }
+
+        table.minimalistBlack {
+            border: 3px solid #000000;
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+        }
+
+        table.minimalistBlack td,
+        table.minimalistBlack th {
+            border: 1px solid #000000;
+            padding: 5px 4px;
+        }
+
+        table.minimalistBlack tbody td {
+            font-size: 13px;
+        }
+
+        table.minimalistBlack thead {
+            background: #CFCFCF;
+            background: -moz-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: -webkit-linear-gradient(top, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            background: linear-gradient(to bottom, #dbdbdb 0%, #d3d3d3 66%, #CFCFCF 100%);
+            border-bottom: 3px solid #000000;
+        }
+
+        table.minimalistBlack thead th {
+            font-size: 15px;
+            font-weight: bold;
+            color: #000000;
+            text-align: left;
+        }
+
+        table.minimalistBlack tfoot {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            border-top: 3px solid #000000;
+        }
+
+        table.minimalistBlack tfoot td {
+            font-size: 14px;
+        }
+        .hidden-column {
+            display: none;
+        }
+        .editabili {
+            background-color: #FFFFCC;
+            border: 1px solid #000000;
+            padding: 2px;
+            width: 100%;
+        }
+    </style>
+    <table align="right">
+        <tr>
+            <td align="right">Totale Record: <%=data.values.length%></td>
+        </tr>
+    </table>
+    <table id="data.values-table" class="blueTable" style="table-layout: auto; width: 100%;">
+        <thead>
+            <tr>
+               <th><input type="checkbox" id="headerCheckbox" class="rowCheckboxH">Seleziona Bill</th>
+                <!-- 
+                                    <th>Location</th>
+                                    <th>Subsidiary</th>
+                                    <th>Account Manager</th>
+                                    <th>Document Number</th>
+                                    <th>Ricavi - Costi - Importo Ordinato</th>
+                                -->
+                <% data.values[0].forEach(element=> { 
+                    // Definisco la colonna nascosta tramite l'assegnazione della classe
+                    // Hanno cambiato idea, non vogliono più che sia nascosto:
+                    var htc =''
+                    /*
+                    if(element.name==='internalid'){
+                        htc = "hidden-column";
+                    }*/
+                    %>
+                      
+                    <th id="<%=element.label%>" class="<%=htc %>">
+                        <%=element.label%>
+                    </th>
+                <% }); %>
+            </tr>
+        </thead>
+        <!--
+        <tfoot>
+            <tr>
+                <td colspan="5">
+                    <div class="links"><a href="#">&laquo;</a> <a class="active" href="#">1</a> <a href="#">2</a> <a
+                            href="#">3</a> <a href="#">4</a> <a href="#">&raquo;</a>
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+    -->
+        <tbody>
+            <%for(var i=0; i < data.values.length; i++ ){ %>
+                <tr>
+                    <!-- Aggiungo il campo flag alla Form -->
+                    <td><input type="checkbox" id="rowCheckbox<%=i%>" class="rowCheckbox"></td>
+                    <%for(var j=0; j < (data.values[i].length); j++ ){ 
+                        // const selectFields=["subsidiary"];
+                        var linkFields = data.dataType.campiLink;
+                        var numFields  = data.dataType.campiNum;
+                        var listFields = data.dataType.campiListNoLink;
+                        var dateFields = data.dataType.campiData;
+                        var booleanFields = data.dataType.campiBooleani;
+                        var campiEditabili = data.editFields;
+                        var campiSS = data.recordSS;
+                        if(linkFields.includes(data.values[i][j].label)){
+                            var campoSSValue = campiSS[data.values[i][j].label];
+                            var hc = "";
+                            // DEFINISCO LA CLASSE PER LE COLONNE NASCOSTE: nel mio caso, solo l'id della Invoice
+                            // Hanno cambiato idea, non vogliono più che sia nascosto:
+                            /*
+                            if(data.values[i][j].name==='internalid'){
+                                var hc = "hidden-column";
+                            }else{
+                                var hc = "";
+                            }
+                            */
+                           // Se il campo è editabile o non editabile
+                           if(campiEditabili.includes(data.values[i][j].label)){%>
+                            <td data-transaction-type = "<%=campoSSValue %>" opzione-default="<%=data.values[i][j].value[0].value%>" class="editabili" id="<%=data.values[i][j].name.replaceAll(" ","")+"_link_"+i%>"> 
+                               <% if((data.values[i][j].value).length > 0 ) {%>
+                                <a id="<%="href_"+data.values[i][j].name+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
+                                    target="_transaction"><%=data.values[i][j].value[0].text%></a>   
+                                <%}%> 
+                            </td>  
+                            <%}else{%>
+                              <td id="<%=data.values[i][j].name.replaceAll(" ","")+"_link_"+i%>">
+                                <% if((data.values[i][j].value).length > 0 ) {%>
+                                <a id="<%="href_"+data.values[i][j].name+"_"+i%>" href="<%=data.urls[data.values[i][j].label]+'&id='+data.values[i][j].value[0].value%>"
+                                    target="_transaction"><%=data.values[i][j].value[0].text%></a>   
+                                <%}%>   
+                            </td>  
+                        <%} } else if(dateFields.includes(data.values[i][j].label)){
+                            if(campiEditabili.includes(data.values[i][j].label)){%>
+                            <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_"+i%>">
+                                <% 
+                                    var dataParts = data.values[i][j].value.split('/');
+                                    var dataStringa = dataParts[2] + '-' + dataParts[1] + '-' + dataParts[0];
+                                %>
+                                <input id="<%=data.values[i][j].name+"_date_"+i%>" class="editabili" type="date" value = <%=dataStringa %> />
+                            </td>
+                            <%} else {%>
+                            <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_"+i%>">
+                                <%=data.values[i][j].value%>
+                            </td>
+                        <%}} else if(numFields.includes(data.values[i][j].label)){%>
+                            <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_"+i%>">
+                                <input id="<%=data.values[i][j].name+"_num_"+i%>" class="editabili" type="string" value="<%=format.format({type:format.Type.CURRENCY,value:Number(data.values[i][j].value)})%>" />
+                            </td>
+                        <%} else if(listFields.includes(data.values[i][j].label)){
+                            if((data.values[i][j].value).length > 0 ) {%>
+                                <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_list_"+i%>"><%=data.values[i][j].value[0].text%></td>
+                            <%}else{%>
+                                <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_list_"+i%>"></td>
+                            <%}%>
+                        <%} else if(booleanFields.includes(data.values[i][j].label)){%>
+                            <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_boolean_"+i%>">
+                                <input id="<%=data.values[i][j].name+"_boolean_"+i%>" class="editabili" type="checkbox" <%=(data.values[i][j].value === true) ? 'checked' : ''%>/>
+                            </td>
+                        <%} else{%>
+                            <td id="<%=data.values[i][j].label.replaceAll(" ","").toUpperCase()+"_"+i%>">
+                                <input id="<%=data.values[i][j].name+"_string_"+i%>" class="editabili" type="string" value="<%=data.values[i][j].value%>" />
+                            </td>
+                        <%}} %>
+                </tr>
+                <% } %>
+        </tbody>
+    </table>
+    <!-- Commento i totali ma lascio la possibilita di reinserirli -->
+    <!--
+                <td align="right">
+                    <% var totCosti=0; var totRicavi=0; var totMargini=0; for(var i=0; i < data.values.length; i++ ){ 
+                        for(var j=0; j < (data.values[i].length); j++ ){ if(data.values[i][j].name==='costiTot' ){ totCosti
+                        +=parseFloat(data.values[i][j].value); } if(data.values[i][j].name==='ricaviTot' ){ totRicavi
+                        +=parseFloat(data.values[i][j].value); } if(data.values[i][j].name==='margine' ){ totMargini
+                        +=parseFloat(data.values[i][j].value); } } } totCosti=totCosti.toFixed(2);
+                        totRicavi=totRicavi.toFixed(2); totMargini=totMargini.toFixed(2); %>
+                        <table class="minimalistBlack">
+                            <tr>
+                                <td class="leftColumn">
+                                    Totale Costi
+                                </td>
+                                <td>
+                                    <%=totCosti%>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="leftColumn">
+                                    Totale Ricavi
+                                </td>
+                                <td>
+                                    <%=totRicavi%>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="leftColumn">
+                                    Totale Margini
+                                </td>
+                                <td>
+                                    <%=totMargini%>
+                                </td>
+                            </tr>
+                </td>
+                -->
+</form>
